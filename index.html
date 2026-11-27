@@ -1292,7 +1292,7 @@ h1 {
       intent: ['good', 'Accurate throughout.', 'The user never saw “Liked”. The app knew the request was pending and warned them before they left.'],
     },
     stuck: {
-      optimistic: ['bad', 'False, then reversed.', `It showed “Liked” for ${sec(T.timeout)}, then quietly undid it—perhaps after the user had scrolled away.`],
+      optimistic: ['bad', 'False, then reversed.', `It showed “Liked” for ${sec(T.timeout)}, then quietly retracted it—perhaps after the user had scrolled away.`],
       intent: ['good', 'Clear and accurate.', 'The heart kept beating while it waited, then clearly said the like wasn’t saved.'],
     },
     error: {
@@ -1301,7 +1301,7 @@ h1 {
     },
   };
 
-  const ROLLED_BACK = { final: true, kind: 'bad', sym: '↩', text: 'Like undone' };
+  const ROLLED_BACK = { final: true, kind: 'bad', sym: '↩', text: 'Like retracted' };
 
   // ---------- scenario steps ----------
   // Every animation on the page is a list of steps, run by a Player. Each step is a key the
@@ -2177,7 +2177,7 @@ h1 {
       at(one * RT_SCALE, () => {
         if (l.r.fails) {
           l.setChip('idle');
-          l.caption(`After ${l.r.net + l.r.backend} ms, an error. The like is undone: it was never saved.`);
+          l.caption(`After ${l.r.net + l.r.backend} ms, an error. The like is retracted: it was never saved.`);
           l.tryLine('Rolled back and exposed the lie.');
         } else {
           l.caption(`Confirmed after ${l.r.net + l.r.backend} ms. Until then, “Liked” was a guess.`);
