@@ -1165,21 +1165,15 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
 
     <div class="tk-research">
       <details class="tk-group">
-        <summary class="tk-research-title">Make it fast</summary>
+        <summary class="tk-research-title">Make it fast and move it closer</summary>
         <ul>
-          <li><b>Learn what the hardware actually does.</b> A course on writing code that runs fast on real CPUs. <a href="https://www.computerenhance.com/p/table-of-contents" target="_blank" rel="noopener">Casey Muratori, Computer, Enhance!</a></li>
-          <li><b>“Clean” code, horrible performance.</b> How popular clean-code rules can make code many times slower. <a href="https://www.computerenhance.com/p/clean-code-horrible-performance" target="_blank" rel="noopener">Casey Muratori, 2023</a></li>
           <li><b>Find where the time goes.</b> The standard reference on profiling and tuning servers. <a href="https://www.brendangregg.com/systems-performance-2nd-edition-book.html" target="_blank" rel="noopener">Brendan Gregg, Systems Performance</a></li>
+          <li><b>Speed up the database.</b> A slow backend is often waiting on slow queries. A free guide to indexing them. <a href="https://use-the-index-luke.com/" target="_blank" rel="noopener">Markus Winand, Use The Index, Luke!</a></li>
           <li><b>Know your numbers.</b> How long a memory read, a disk seek or a round trip across the world takes. <a href="https://colin-scott.github.io/personal_website/research/interactive_latency.html" target="_blank" rel="noopener">Latency numbers every programmer should know</a></li>
           <li><b>Fix the slowest responses.</b> When a request touches many servers, rare slow ones slow down most requests. <a href="https://research.google/pubs/the-tail-at-scale/" target="_blank" rel="noopener">Dean &amp; Barroso, The Tail at Scale</a></li>
-        </ul>
-      </details>
-      <details class="tk-group">
-        <summary class="tk-research-title">Move it closer</summary>
-        <ul>
           <li><b>You can’t beat the speed of light.</b> Why distance sets a floor on latency, however fast your code is. <a href="https://hpbn.co/primer-on-latency-and-bandwidth/" target="_blank" rel="noopener">Ilya Grigorik, High Performance Browser Networking</a></li>
           <li><b>See how far away your users are.</b> Real round-trip times between cities around the world. <a href="https://wondernetwork.com/pings" target="_blank" rel="noopener">WonderNetwork global pings</a></li>
-          <li><b>Serve from the edge.</b> How CDNs put content on servers near your users. <a href="https://www.cloudflare.com/learning/cdn/what-is-a-cdn/" target="_blank" rel="noopener">Cloudflare Learning Center</a></li>
+          <li><b>Meet users at the edge.</b> Servers near users set up connections faster, even for requests that go on to yours. <a href="https://hpbn.co/transport-layer-security-tls/#early-termination" target="_blank" rel="noopener">Ilya Grigorik, Early Termination</a></li>
           <li><b>Bring the data along.</b> Replication and its trade-offs, for when the database has to be close too. <a href="https://dataintensive.net/" target="_blank" rel="noopener">Martin Kleppmann, Designing Data-Intensive Applications</a></li>
         </ul>
       </details>
@@ -1204,18 +1198,13 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
 
     <div class="tk-research">
       <details class="tk-group">
-        <summary class="tk-research-title">Get the details right</summary>
+        <summary class="tk-research-title">Get the details right and make it smooth</summary>
         <ul>
           <li><b>Cancel what’s outdated.</b> Abort an in-flight request when the user moves the card again. <a href="https://developer.mozilla.org/en-US/docs/Web/API/AbortController" target="_blank" rel="noopener">MDN, AbortController</a></li>
           <li><b>Ignore late answers.</b> Why an old response can overwrite a newer one, and the simple flag that prevents it. <a href="https://react.dev/learn/synchronizing-with-effects#fetching-data" target="_blank" rel="noopener">React docs, Fetching data</a></li>
           <li><b>Make retries safe.</b> Idempotency keys, from the API that made them popular. <a href="https://stripe.com/blog/idempotency" target="_blank" rel="noopener">Stripe, Designing APIs with idempotency</a></li>
-          <li><b>Send where, not how.</b> Which requests can be repeated without side effects, and why. <a href="https://developer.mozilla.org/en-US/docs/Glossary/Idempotent" target="_blank" rel="noopener">MDN, Idempotent</a></li>
+          <li><b>Send where, not how.</b> “Put it 2nd in In Progress” is safe to repeat; “move it one column right” isn’t. <a href="https://developer.mozilla.org/en-US/docs/Glossary/Idempotent" target="_blank" rel="noopener">MDN, Idempotent</a></li>
           <li><b>Don’t overwrite newer changes.</b> <code>ETag</code> and <code>If-Match</code> turn a silent clash into a clear error. <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Conditional_requests" target="_blank" rel="noopener">MDN, HTTP conditional requests</a></li>
-        </ul>
-      </details>
-      <details class="tk-group">
-        <summary class="tk-research-title">Make it smooth</summary>
-        <ul>
           <li><b>Animate layout changes.</b> The technique behind the sliding cards, fast even on slow devices. <a href="https://aerotwist.com/blog/flip-your-animations/" target="_blank" rel="noopener">Paul Lewis, FLIP Your Animations</a></li>
           <li><b>Show what’s pending.</b> React’s <code>useTransition</code> gives you an <code>isPending</code> flag for exactly this. <a href="https://react.dev/reference/react/useTransition" target="_blank" rel="noopener">React docs, useTransition</a></li>
           <li><b>Design the drop.</b> Drop indicators, drag handles and keyboard alternatives. <a href="https://atlassian.design/components/pragmatic-drag-and-drop/design-guidelines" target="_blank" rel="noopener">Atlassian, Pragmatic drag and drop</a></li>
