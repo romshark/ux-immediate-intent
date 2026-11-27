@@ -768,7 +768,7 @@ h1 {
 .packet.dot .pk { width: 10px; height: 10px; padding: 0; border-radius: 50%; }
 .rt-meta { margin-top: 8px; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
 .rt-meta b { color: var(--ink); font-weight: 650; }
-.rt-try { margin-top: 6px; font-size: 12.5px; font-weight: 600; color: var(--info); }
+.rt-try { margin-top: 6px; min-height: 1.5em; font-size: 12.5px; line-height: 1.5; font-weight: 600; color: var(--info); } /* its line is reserved, so it appearing never shifts the layout */
 .rt-lane[data-mode="optimistic"] .rt-try { color: var(--bad); }
 
 /* takeaway 4: moving a Kanban card from Backlog to In Progress, and the move failing */
@@ -832,7 +832,6 @@ h1 {
   transform: translateX(16px);
 }
 .kb-wrap .toast.show { transform: none; }
-.rt-try:empty { display: none; }
 
 @media (max-width: 760px) {
   .wrap { padding: 32px 16px 56px; }
@@ -2293,9 +2292,30 @@ h1 {
         <span class="p-cursor">${ICON.cursor}</span>
         <div class="toast" role="status"></div>
       </div>
-      <p class="kb-cap">You drag “${KB_CARDS.a[0]}” to In Progress.</p>
+      <p class="kb-cap">${KB_CAPS.start}</p>
       <span class="tk-out ${kind}">${out}</span>`;
   }
+
+  // Every caption a lane can show; KanbanLane.fitCaption() reserves room for the tallest,
+  // so the section never changes height as captions change.
+  const KB_CAPS = {
+    start: `You drag “${KB_CARDS.a[0]}” to In Progress.`,
+    meanwhile: `Meanwhile, you drag “${KB_CARDS.b[0]}” over too.`,
+    optimistic: {
+      drop1: 'It lands in In Progress, as if the move were done.',
+      drop2: 'It lands too. Both cards look done.',
+      again: 'You move it again, below the last card. It still looks done.',
+      fail: 'The first move fails: that card snaps back to Backlog.',
+      ok: 'The second move goes through. Nothing changes: it already looked done.',
+    },
+    intent: {
+      drop1: 'It lands with a “Moving…” badge while the server confirms.',
+      drop2: 'Each card shows its own “Moving…” state.',
+      again: 'You move it again while it’s still “Moving…”. Its old request is aborted, and a new one is sent.',
+      fail: 'The move fails, so it glides back to Backlog, its last confirmed spot. The other card is still moving.',
+      ok: 'The second move is confirmed, and its card settles in.',
+    },
+  };
 
   // Point at card `id`, pick it up and carry it to the top of In Progress.
   const dragStep = (label, id, caption) => ({ label, ms: 1600, run(l, at) {
@@ -2316,29 +2336,23 @@ h1 {
         l.drop('a');
         if (l.intent) {
           l.setMoving('a', true);
-          l.caption('It lands with a “Moving…” badge while the server confirms.');
-        } else {
-          l.caption('It lands in In Progress, as if the move were done.');
         }
+        l.say('drop1');
       });
     } },
-    dragStep('Drag a second card', 'b', `Meanwhile, you drag “${KB_CARDS.b[0]}” over too.`),
+    dragStep('Drag a second card', 'b', KB_CAPS.meanwhile),
     { label: 'Drop it too', ms: 1400, run(l, at) {
       at(0, () => {
         l.drop('b');
         if (l.intent) {
           l.setMoving('b', true);
-          l.caption('Each card shows its own “Moving…” state.');
-        } else {
-          l.caption('It lands too. Both cards look done.');
         }
+        l.say('drop2');
       });
     } },
     { label: 'Move the first card again', ms: 2300, run(l, at) {
       // Still pending, the first card is dragged below the last card in In Progress.
-      at(0, () => l.caption(l.intent
-        ? 'You move it again while it’s still “Moving…”. Its old request is aborted, and a new one is sent.'
-        : 'You move it again, below the last card. It still looks done.'));
+      at(0, () => l.say('again'));
       dragTo(l, at, 'a', 'bottom');
       at(1450, () => l.drop('a', 'bottom'));
     } },
@@ -2348,11 +2362,10 @@ h1 {
         if (l.intent) {
           l.setMoving('a', false);
           l.returnCard('a', true);
-          l.caption('The move fails, so it glides back to Backlog, its last confirmed spot. The other card is still moving.');
         } else {
           l.returnCard('a', false);
-          l.caption('The first move fails: that card snaps back to Backlog.');
         }
+        l.say('fail');
       });
     } },
     { label: 'The second move goes through', ms: 1400, run(l, at) {
@@ -2360,10 +2373,8 @@ h1 {
         if (l.intent) {
           l.setMoving('b', false);
           l.confirm('b');
-          l.caption('The second move is confirmed, and its card settles in.');
-        } else {
-          l.caption('The second move goes through. Nothing changes: it already looked done.');
         }
+        l.say('ok');
       });
     } },
     { label: 'Result', ms: 900, run(l, at) { at(0, () => l.finish()); } },
@@ -2377,7 +2388,7 @@ h1 {
       this.body = el.querySelector('.lane-body');
       this.miniHost = el.querySelector('.pmini');
       this.reset();
-      addEventListener('resize', () => this.fitLists());
+      addEventListener('resize', () => { this.fitLists(); this.fitCaption(); });
     }
     get intent() { return this.mode === 'intent'; }
 
@@ -2392,6 +2403,20 @@ h1 {
       this.drags = {}; this.ghost = null;
       this.count();
       this.fitLists();
+      this.fitCaption();
+    }
+    // Reserve room for this lane's tallest caption.
+    fitCaption() {
+      const texts = [KB_CAPS.start, KB_CAPS.meanwhile, ...Object.values(KB_CAPS[this.mode])];
+      const shown = this.cap.textContent;
+      this.cap.style.minHeight = '';
+      let tallest = 0;
+      for (const t of texts) {
+        this.cap.textContent = t;
+        tallest = Math.max(tallest, this.cap.offsetHeight);
+      }
+      this.cap.textContent = shown;
+      this.cap.style.minHeight = `${tallest}px`;
     }
     // Make both columns as tall as their fullest moment (three cards), so the board never
     // changes height as cards move. Card heights depend on width, so this re-runs on resize.
@@ -2525,6 +2550,7 @@ h1 {
       this.toastEl.classList.add('show');
     }
     caption(text) { swap(this.cap, text); }
+    say(key) { this.caption(KB_CAPS[this.mode][key]); }
     finish() { this.out.classList.add('show'); }
   }
 
