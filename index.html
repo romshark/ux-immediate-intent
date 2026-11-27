@@ -24,20 +24,25 @@
   --border: #e6e4de;
   --ink: #1b1a1f;
   --ink-2: #55545c;
-  --ink-3: #8e8d95;
+  --ink-3: #6b6a72;
+  --line: #8b8a90; /* lines that must be seen (link underlines, step tracks): 3:1 */
   --on-accent: #ffffff;
 
+  /* Contrast (WCAG 2.2 AA): text colors reach 4.5:1 on every surface they sit on, icons and
+     state graphics 3:1, in color and in grayscale (.dim). --red is for the heart; text in red
+     uses --red-ink. */
   --red: #f0385d;
+  --red-ink: #d41038;
   --red-soft: #fdebef;
   --red-2: #ffaabd;
-  --pend: #a7a7b0;
+  --pend: #868692;
   --pend-soft: #efeff2;
 
-  --good: #16834a;
+  --good: #157b46;
   --good-soft: #e3f3e9;
-  --bad: #d0393b;
+  --bad: #c93032;
   --bad-soft: #fcebea;
-  --warn: #b06a00;
+  --warn: #9d5e00;
   --warn-soft: #fcf1dc;
   --info: #3563d0;
   --info-soft: #e7edfb;
@@ -48,8 +53,8 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #131316; --surface: #1c1c20; --surface-2: #232328; --border: #33333a;
-    --ink: #f1f0f4; --ink-2: #b7b6be; --ink-3: #83828b; --on-accent: #101014;
-    --red: #ff4d6f; --red-soft: #3b1a24; --red-2: #ff9fb4;
+    --ink: #f1f0f4; --ink-2: #b7b6be; --ink-3: #95949c; --line: #727178; --on-accent: #101014;
+    --red: #ff4d6f; --red-ink: #ff7088; --red-soft: #3b1a24; --red-2: #ff9fb4;
     --pend: #7c7c86; --pend-soft: #2c2c33;
     --good: #4cc581; --good-soft: #15301f;
     --bad: #ff6b6b; --bad-soft: #3a1d1d;
@@ -60,8 +65,8 @@
 }
 :root[data-theme="dark"] {
   --bg: #131316; --surface: #1c1c20; --surface-2: #232328; --border: #33333a;
-  --ink: #f1f0f4; --ink-2: #b7b6be; --ink-3: #83828b; --on-accent: #101014;
-  --red: #ff4d6f; --red-soft: #3b1a24; --red-2: #ff9fb4;
+  --ink: #f1f0f4; --ink-2: #b7b6be; --ink-3: #95949c; --line: #727178; --on-accent: #101014;
+  --red: #ff4d6f; --red-ink: #ff7088; --red-soft: #3b1a24; --red-2: #ff9fb4;
   --pend: #7c7c86; --pend-soft: #2c2c33;
   --good: #4cc581; --good-soft: #15301f;
   --bad: #ff6b6b; --bad-soft: #3a1d1d;
@@ -153,7 +158,7 @@ h1 {
 .row-txt h3 { font-size: 17px; margin: 0; letter-spacing: -.005em; line-height: 1.35; }
 .row-txt p { margin: 2px 0 0; font-size: 13.5px; color: var(--ink-3); text-wrap: pretty; }
 .row-txt p a {
-  color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--border);
+  color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--line);
   text-underline-offset: 2px; transition: color .2s, text-decoration-color .2s;
 }
 .row-txt p a:hover { color: var(--ink); text-decoration-color: var(--ink-3); }
@@ -166,12 +171,13 @@ h1 {
 .row-head:hover .anchor, .anchor:focus-visible { opacity: 1; transform: none; }
 .anchor:hover { color: var(--info); }
 .anchor:focus-visible { outline: 2px solid var(--info); outline-offset: 1px; }
-@media (hover: none) { .anchor { opacity: .55; transform: none; } }
+@media (hover: none) { .anchor { opacity: 1; transform: none; } } /* no hover to reveal it, so show it, legibly */
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-/* sections that aren't playing or in focus fade back */
-.cell, .row-head, .row-player { transition: opacity .45s ease; }
-.cell.dim, .row.dim .row-head, .row.dim .row-player { opacity: .5; }
-.cell.dim:hover, .row.dim .row-head:hover, .row.dim .row-player:hover { opacity: 1; }
+/* sections that aren't playing or in focus lose their color. Not opacity: faded text would
+   drop below WCAG's 4.5:1, while grayscale keeps every text color's contrast. */
+.cell, .row-head, .row-player { transition: filter .45s ease; }
+.cell.dim, .row.dim .row-head, .row.dim .row-player { filter: grayscale(1); }
+.cell.dim:hover, .row.dim .row-head:hover, .row.dim .row-player:hover { filter: none; }
 
 /* ---------- cell ---------- */
 .cell {
@@ -193,7 +199,7 @@ h1 {
 .avatar {
   width: 34px; height: 34px; border-radius: 50%; flex: none;
   display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 12.5px;
-  background: linear-gradient(135deg, #ffb36b, #f0587b 55%, #8a5cf6);
+  background: linear-gradient(135deg, #c2410c, #db2777 55%, #7c3aed);
 }
 .name { font-weight: 650; font-size: 14px; line-height: 1.2; }
 .meta { color: var(--ink-3); font-size: 12.5px; line-height: 1.3; }
@@ -224,7 +230,7 @@ h1 {
 }
 .like:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
 .like[data-state="pending"] { background: var(--pend-soft); border-color: var(--pend-soft); color: var(--ink-2); }
-.like[data-state="liked"] { background: var(--red-soft); border-color: var(--red-soft); color: var(--red); }
+.like[data-state="liked"] { background: var(--red-soft); border-color: var(--red-soft); color: var(--red-ink); }
 .like.static { cursor: default; }
 .label { display: inline-block; min-width: 4em; }
 
@@ -477,7 +483,7 @@ h1 {
 .tk-big s { color: var(--ink-3); }
 .tk-sub { margin: 10px 0 0; max-width: 620px; font-size: 15.5px; color: var(--ink-2); text-wrap: pretty; }
 .tk-sub b { color: var(--ink); }
-.tk-sub a { color: inherit; text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 2px; }
+.tk-sub a { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 2px; }
 .tk-sub a:hover { color: var(--ink); text-decoration-color: var(--ink-3); }
 .tk-close { margin: 22px 0 0; font-size: 15.5px; color: var(--ink-2); text-wrap: pretty; }
 
@@ -508,7 +514,7 @@ h1 {
 .tk-group[open] > summary::after { transform: translateY(3px) rotate(-135deg); }
 .tk-group > ul { margin: 6px 0 10px; }
 .tk-research b { color: var(--ink); }
-.tk-research a { color: var(--ink-3); white-space: nowrap; text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 2px; transition: color .2s, text-decoration-color .2s; }
+.tk-research a { color: var(--ink-3); white-space: nowrap; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 2px; transition: color .2s, text-decoration-color .2s; }
 .tk-research a:hover { color: var(--ink); text-decoration-color: var(--ink-3); }
 
 /* closing call to action */
@@ -520,7 +526,7 @@ h1 {
 .cta-icon svg { display: block; width: 100%; height: 100%; }
 .cta-title { margin: 12px 0 0; font-size: clamp(22px, 3vw, 28px); line-height: 1.2; font-weight: 750; letter-spacing: -.02em; }
 .cta-sub { margin: 8px auto 0; max-width: 520px; font-size: 15.5px; color: var(--ink-2); text-wrap: balance; }
-.cta-sub a { color: inherit; text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 2px; transition: color .2s, text-decoration-color .2s; }
+.cta-sub a { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 2px; transition: color .2s, text-decoration-color .2s; }
 .cta-sub a:hover { color: var(--ink); text-decoration-color: var(--ink-3); }
 
 /* P.S. disclosure: "is not harmless" expands into the evidence */
@@ -533,7 +539,7 @@ h1 {
   transform: translateY(-3px) rotate(45deg); transition: transform .2s ease;
 }
 .cta-ps[open] summary::after { transform: translateY(0) rotate(-135deg); }
-.ps-more { text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 2px; transition: color .2s, text-decoration-color .2s; }
+.ps-more { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 2px; transition: color .2s, text-decoration-color .2s; }
 .cta-ps summary:hover .ps-more { color: var(--ink); text-decoration-color: var(--ink-3); }
 .ps-body {
   margin: 12px auto 0; max-width: 480px; padding: 14px 16px; text-align: left;
@@ -544,7 +550,7 @@ h1 {
 .ps-body ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
 .ps-body li { position: relative; padding-left: 16px; font-size: 14px; text-wrap: pretty; }
 .ps-body li::before { content: ''; position: absolute; left: 3px; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--red); }
-.ps-body a { color: var(--ink-3); white-space: nowrap; }
+.ps-body a { color: var(--ink-3); white-space: nowrap; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 2px; }
 .cta-actions { margin-top: 20px; display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
 .cta-more { margin-top: 40px; }
 .cta-more .cta-actions { margin-top: 14px; }
@@ -567,7 +573,7 @@ h1 {
 .site-foot p + p { margin-top: 6px; }
 .site-foot a {
   color: var(--ink-2); font-weight: 600; text-decoration: none;
-  border-bottom: 1px solid var(--border); transition: color .2s, border-color .2s;
+  border-bottom: 1px solid var(--line); transition: color .2s, border-color .2s;
 }
 .site-foot a:hover { color: var(--ink); border-color: var(--ink-3); }
 
@@ -592,9 +598,9 @@ h1 {
 .player.mini .ptoggle { width: 26px; padding: 0; justify-content: center; }
 .psteps { display: flex; gap: 4px; margin: 0 8px; }
 .pstep { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; width: 38px; height: 24px; border-radius: 4px; }
-.pbar { position: relative; overflow: hidden; width: 100%; height: 5px; border-radius: 3px; background: var(--border); transition: background-color .15s; }
-.pstep:hover .pbar { background: color-mix(in srgb, var(--ink) 22%, var(--border)); }
-.pfill { position: absolute; inset: 0; background: var(--ink-2); transform-origin: left; transform: scaleX(0); }
+.pbar { position: relative; overflow: hidden; width: 100%; height: 5px; border-radius: 3px; background: var(--line); transition: background-color .15s; }
+.pstep:hover .pbar { background: color-mix(in srgb, var(--ink) 30%, var(--line)); }
+.pfill { position: absolute; inset: 0; background: var(--ink); transform-origin: left; transform: scaleX(0); }
 .pstep.done .pfill { transform: scaleX(1); }
 .plabel { display: flex; align-items: baseline; gap: 8px; min-width: 0; font-size: 13px; color: var(--ink-2); }
 .pnum { flex: none; font: 600 12px/1 var(--mono); color: var(--ink-3); }
@@ -610,10 +616,10 @@ h1 {
 .tk-lane {
   display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 16px 18px 18px;
   border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border);
-  transition: opacity .45s ease;
+  transition: filter .45s ease;
 }
-.tk-lane.dim { opacity: .5; }
-.tk-lane.dim:hover { opacity: 1; }
+.tk-lane.dim { filter: grayscale(1); } /* see .cell.dim */
+.tk-lane.dim:hover { filter: none; }
 .tk-lane-head { align-self: stretch; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; }
 .phone-cap, .rt-cap, .kb-cap {
   margin: 0; min-height: 2.9em; max-width: 300px; text-align: center;
@@ -714,7 +720,7 @@ h1 {
 .home {
   position: absolute; z-index: 1; inset: 0; padding-top: 74px;
   display: flex; flex-direction: column; align-items: center; color: #fff;
-  background: linear-gradient(160deg, #5b6cf0, #a565f2 52%, #f08a76);
+  background: linear-gradient(160deg, #5466ef, #964bf0 52%, #c9472a);
   opacity: 0; transform: scale(1.06); transition: opacity .4s ease, transform .5s ease;
 }
 .screen.on-home .home { opacity: 1; transform: none; }
@@ -804,7 +810,7 @@ h1 {
 .kb-tag.ui { background: var(--warn-soft); color: var(--warn); }
 .kb-avatar {
   flex: none; margin-left: auto; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
-  font-size: 9px; font-weight: 700; color: #fff; background: linear-gradient(135deg, #ffb36b, #f0587b 55%, #8a5cf6);
+  font-size: 9px; font-weight: 700; color: #fff; background: linear-gradient(135deg, #c2410c, #db2777 55%, #7c3aed);
 }
 .kb-moving { display: none; align-items: center; gap: 5px; min-width: 0; font-size: 11px; font-weight: 650; color: var(--info); }
 .kb-moving > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } /* shortens on narrow cards rather than wrapping */
@@ -820,6 +826,14 @@ h1 {
 @keyframes kb-snap { from { background: var(--bad-soft); border-color: var(--bad); } }
 .kb-card.confirmed { animation: kb-ok .9s ease-out; } /* the server confirmed this move */
 @keyframes kb-ok { from { background: var(--good-soft); border-color: var(--good); } }
+
+/* WCAG 2.2.2: a section's looping motion holds still while the section isn't playing (paused or
+   done). Only the loops: one-shots like .ping and .snapped still finish. */
+.at-rest .like.beat .heart, .at-rest .node.busy .spin, .at-rest .wire.flow-r .track, .at-rest .wire.flow-l .track,
+.at-rest .app[data-state] .take-ico, .at-rest .app[data-state] .day.today .wdot,
+.at-rest .kb-moving::before, .at-rest .kb-card.moving { animation-play-state: paused; }
+/* The intro cards have no controls, so their heart stops beating within 5 s. */
+.approach .like.beat .heart { animation-iteration-count: 4; }
 .kb-ghost { /* where the dragged card came from */
   position: absolute; border-radius: 10px; pointer-events: none;
   border: 1.5px dashed color-mix(in srgb, var(--ink) 22%, var(--border));
@@ -841,9 +855,11 @@ h1 {
   .player.mini { display: flex; } /* stacked sides get their own compact controls */
   .tk-lane-head, .cell-tag { flex-wrap: wrap; row-gap: 6px; } /* long titles push them to a new line */
   .row-player { margin-left: 0; }
-  /* the section-wide bar: segments share the width; the step name moves to their tooltips */
-  .player:not(.mini) .psteps { flex: 1; min-width: 0; margin: 0 6px; }
-  .player:not(.mini) .pstep { flex: 1; width: auto; min-width: 12px; }
+  /* the section-wide bar: controls on one line, segments below sharing its full width so each
+     stays a 24px+ target (WCAG 2.5.8); the step name moves to their tooltips */
+  .player:not(.mini) { flex-wrap: wrap; row-gap: 2px; }
+  .player:not(.mini) .psteps { order: 1; flex: 1 0 100%; margin: 0; }
+  .player:not(.mini) .pstep { flex: 1; width: auto; min-width: 24px; }
   .player:not(.mini) .ptext { display: none; }
   .row { margin-top: 34px; scroll-margin-top: 16px; }
   .takeaway { margin-top: 44px; padding: 22px 20px 24px; }
@@ -1191,8 +1207,9 @@ h1 {
   ];
 
   // Draw the crack, tilt the heart's halves apart while the chip shakes, then let the chip fall.
-  // Sparks fly from the crack as it splits, and keep crackling now and then afterwards.
-  function breakChip(chip) {
+  // Sparks fly from the crack as it splits, and keep crackling now and then afterwards
+  // (for at most `crackleMs`).
+  function breakChip(chip, crackleMs = Infinity) {
     chip.querySelectorAll('.crack').forEach((c) =>
       c.animate([{ strokeDashoffset: '1' }, { strokeDashoffset: '0' }], { duration: 260, easing: 'ease-in', fill: 'forwards' }));
     const split = { duration: 650, delay: 240, easing: 'cubic-bezier(.3, 1.5, .5, 1)', fill: 'forwards' };
@@ -1201,7 +1218,7 @@ h1 {
     chip.animate(SHAKE_X, { duration: 450, delay: 240, easing: 'ease-out' });
     chip.animate(HINGE, { duration: 1250, delay: 1100, fill: 'forwards' });
     if (!FAST && !REDUCED_MOTION) setTimeout(() => sparks(chip, 30), 240); // no shower when jumping past it
-    crackle(chip);
+    crackle(chip, crackleMs);
   }
 
   const REDUCED_MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1226,12 +1243,14 @@ h1 {
     }
   }
 
-  // The odd crackle from a broken chip, until it's replaced (a replay rebuilds it).
-  function crackle(chip) {
+  // The odd crackle from a broken chip, until it's replaced (a replay rebuilds it) or `ms` runs
+  // out. Quiet while its section isn't playing (.at-rest, WCAG 2.2.2).
+  function crackle(chip, ms = Infinity) {
     if (REDUCED_MOTION) return;
+    const end = performance.now() + ms;
     const tick = () => {
-      if (!chip.isConnected) return;
-      if (!document.hidden) sparks(chip, 2 + Math.floor(Math.random() * 5), .75);
+      if (!chip.isConnected || performance.now() > end) return;
+      if (!document.hidden && !chip.closest('.at-rest')) sparks(chip, 2 + Math.floor(Math.random() * 5), .75);
       setTimeout(tick, 1000 + Math.random() * 2500);
     };
     setTimeout(tick, 1600 + Math.random() * 1200);
@@ -1239,6 +1258,14 @@ h1 {
 
   // While true, actions apply their end state at once; used when jumping to a step.
   let FAST = false;
+
+  // An endless animation (a pounding heart, a wobbling packet). Like the CSS loops, it holds
+  // still while its section isn't playing (.at-rest, WCAG 2.2.2); refreshDim() resumes it.
+  function loop(el, frames, opts) {
+    const a = el.animate(frames, { ...opts, iterations: Infinity });
+    if (el.closest('.at-rest')) a.pause();
+    return a;
+  }
 
   // Jump every finite animation under `root` (WAAPI, CSS transitions and animations) to its end.
   function settle(root) {
@@ -1535,7 +1562,7 @@ h1 {
       swap(this.labelEl, LABEL[state]);
 
       if (state === 'pending') {
-        this.pound = this.heart.animate(BEAT, { duration: 1100, iterations: Infinity });
+        this.pound = loop(this.heart, BEAT, { duration: 1100 });
       } else if (state === 'liked') {
         this.heart.animate(
           [{ transform: from }, { transform: 'scale(1.4)', offset: .35 }, { transform: 'scale(.9)', offset: .68 }, { transform: 'scale(1)' }],
@@ -1709,9 +1736,9 @@ h1 {
       this.req.p.classList.add('stuck');
       this.wire.classList.remove('flow-r');
       this.wire.classList.add('stuck');
-      this.wobble = this.req.p.querySelector('.pk').animate(
+      this.wobble = loop(this.req.p.querySelector('.pk'),
         [{ transform: 'translateY(0)' }, { transform: 'translateY(-3px)' }, { transform: 'translateY(0)' }],
-        { duration: 900, iterations: Infinity, easing: 'ease-in-out' });
+        { duration: 900, easing: 'ease-in-out' });
     }
     timeoutPacket() {
       const { p } = this.req;
@@ -2737,7 +2764,8 @@ h1 {
     const io = new IntersectionObserver((entries) => {
       if (!entries.some((e) => e.isIntersecting)) return;
       io.disconnect();
-      const go = () => setTimeout(() => breakChip(whoops), 1000);
+      // No controls up here, so its sparks (each under 1 s) stop within 5 s (WCAG 2.2.2).
+      const go = () => setTimeout(() => breakChip(whoops, 4000), 1000);
       if (document.hidden) document.addEventListener('visibilitychange', go, { once: true });
       else go();
     }, { threshold: 1 });
@@ -2826,13 +2854,22 @@ h1 {
   };
 
   // Dim the sides of a section that's not playing on its own, unless they're mostly on screen.
-  // A section's heading and controls dim once all its sides have.
+  // A section's heading and controls dim once all its sides have. Sides of a section that's
+  // not playing also hold their looping motion still (.at-rest).
   function refreshDim() {
     for (const p of players) {
       let allDim = true;
       for (const u of p.units) {
         const dim = !p.active && onScreen(u.el) < RELEVANT;
         u.el.classList.toggle('dim', dim);
+        const rest = !p.active;
+        if (u.el.classList.contains('at-rest') !== rest) {
+          u.el.classList.toggle('at-rest', rest); // CSS loops follow the class
+          for (const a of u.el.getAnimations({ subtree: true })) { // loop() ones are told
+            if (a instanceof CSSAnimation || a.effect?.getTiming().iterations !== Infinity) continue;
+            if (rest) a.pause(); else a.play();
+          }
+        }
         if (!dim) allDim = false;
       }
       p.section.classList.toggle('dim', allDim);
