@@ -1,0 +1,42 @@
+name: Bug report
+description: Something on the page looks broken, behaves oddly or says something wrong.
+title: "Bug: "
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What's wrong?
+      description: What did you see, and what did you expect instead?
+    validations:
+      required: true
+
+  - type: input
+    id: where
+    attributes:
+      label: Where on the page?
+      description: Paste the section's link (the # next to its title), or describe where it is.
+      placeholder: "Example: https://romshark.github.io/ux-immediate-intent/#takeaway-2"
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce (optional)
+      placeholder: |
+        1. Scroll to "The request stalls in the network"
+        2. Click Replay twice quickly
+        3. …
+
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: "Example: Safari on iPhone, dark mode"
+    validations:
+      required: true
+
+  - type: textarea
+    id: media
+    attributes:
+      label: Screenshots or recordings (optional)
+      description: Drag files into this field.
