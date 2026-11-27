@@ -96,6 +96,17 @@ h1 {
   margin: 10px 0 14px; font-weight: 750; text-wrap: balance;
 }
 .lede { max-width: 700px; margin: 0; color: var(--ink-2); font-size: 17px; text-wrap: pretty; }
+/* scope note under the intro; the disclosure itself is styled with .cta-ps further down */
+.scope { margin-top: 14px; max-width: 700px; font-size: 14.5px; color: var(--ink-2); }
+details.scope > summary { display: inline-block; } /* focus ring and hit area hug the text */
+.scope-body {
+  margin-top: 10px; padding: 12px 16px; text-wrap: pretty;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+}
+.scope-body p { margin: 0; }
+.scope-body p + p { margin-top: 8px; }
+.scope-body a { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 2px; transition: color .2s, text-decoration-color .2s; }
+.scope-body a:hover { color: var(--ink); text-decoration-color: var(--ink-3); }
 
 .btn {
   all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 7px;
@@ -529,18 +540,18 @@ h1 {
 .cta-sub a { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 2px; transition: color .2s, text-decoration-color .2s; }
 .cta-sub a:hover { color: var(--ink); text-decoration-color: var(--ink-3); }
 
-/* P.S. disclosure: "is not harmless" expands into the evidence */
-.cta-ps summary { display: block; list-style: none; cursor: pointer; border-radius: 6px; }
-.cta-ps summary::-webkit-details-marker { display: none; }
-.cta-ps summary:focus-visible { outline: 2px solid var(--info); outline-offset: 3px; }
-.cta-ps summary::after {
+/* P.S. disclosure: "is not harmless" expands into the evidence (and the intro's scope note) */
+.cta-ps summary, .scope summary { display: block; list-style: none; cursor: pointer; border-radius: 6px; }
+.cta-ps summary::-webkit-details-marker, .scope summary::-webkit-details-marker { display: none; }
+.cta-ps summary:focus-visible, .scope summary:focus-visible { outline: 2px solid var(--info); outline-offset: 3px; }
+.cta-ps summary::after, .scope summary::after {
   content: ''; display: inline-block; width: 6px; height: 6px; margin-left: 8px;
   border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
   transform: translateY(-3px) rotate(45deg); transition: transform .2s ease;
 }
-.cta-ps[open] summary::after { transform: translateY(0) rotate(-135deg); }
+.cta-ps[open] summary::after, .scope[open] summary::after { transform: translateY(0) rotate(-135deg); }
 .ps-more { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 2px; transition: color .2s, text-decoration-color .2s; }
-.cta-ps summary:hover .ps-more { color: var(--ink); text-decoration-color: var(--ink-3); }
+.cta-ps summary:hover .ps-more, .scope summary:hover .ps-more { color: var(--ink); text-decoration-color: var(--ink-3); }
 .ps-body {
   margin: 12px auto 0; max-width: 480px; padding: 14px 16px; text-align: left;
   background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
@@ -878,6 +889,14 @@ h1 {
     <div class="eyebrow">UX pattern demo</div>
     <h1>Optimistic Update vs. Immediate Intent</h1>
     <p class="lede">Both respond as soon as you tap, but an <b>optimistic update</b> shows the expected result and <b>lies to you</b> as long as that result isn't actually <i>persisted</i>. <b>Immediate intent</b> however shows what’s <b>actually happening</b> now and doesn't lie.</p>
+    <details class="scope">
+      <summary><span class="ps-more">DISCLAIMER: This applies to apps where the server behind a network is the source of truth</span></summary>
+      <div class="scope-body">
+        <p>I'll carefully assume that most of the apps you use daily are centralized systems on the internet (Social networks, Shopping sites, YouTube/Neflix/etc.) where the server is the source of truth and this UX design pattern primarily applies to these kinds of apps.</p>
+        <p><a href="https://doi.org/10.1145/3359591.3359737" target="_blank" rel="noopener">Local-first</a> or offline apps don't suffer from failing/unreliable networks because their source of truth sits on the same device, there's no network and feedback can be provided instantaneously.</p>
+        <p>However, that doesn't necessarily mean that local-first is the solution, because it introduces its own set of trade-offs that would likely outweight any benefit.</p>
+      </div>
+    </details>
   </header>
 
   <main>
