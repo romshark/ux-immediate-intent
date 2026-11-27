@@ -608,21 +608,20 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
 /* Fixed width that fits the longest label (Resume / Replay), so the bar never shifts;
    icon and label sit centered within it. */
 .ptoggle { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 92px; padding: 0; font: 600 13px/1 var(--font); white-space: nowrap; }
-.player.mini .ptoggle { width: 26px; padding: 0; justify-content: center; }
 .psteps { display: flex; gap: 4px; margin: 0 8px; }
-.pstep { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; width: 38px; height: 24px; border-radius: 4px; }
+/* a step: its number over its progress line, one borderless button */
+.pstep {
+  all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; justify-content: center;
+  gap: 4px; width: 38px; height: 32px; border-radius: 4px;
+}
+.pidx { font: 600 11px/1 var(--mono); text-align: center; color: var(--ink-3); transition: color .15s; }
+.pstep.done .pidx, .pstep[aria-current] .pidx, .pstep:hover .pidx { color: var(--ink); }
 .pbar { position: relative; overflow: hidden; width: 100%; height: 5px; border-radius: 3px; background: var(--line); transition: background-color .15s; }
 .pstep:hover .pbar { background: color-mix(in srgb, var(--ink) 30%, var(--line)); }
 .pfill { position: absolute; inset: 0; background: var(--ink); transform-origin: left; transform: scaleX(0); }
 .pstep.done .pfill { transform: scaleX(1); }
 .plabel { display: flex; align-items: baseline; gap: 8px; min-width: 0; font-size: 13px; color: var(--ink-2); }
-.pnum { flex: none; font: 600 12px/1 var(--mono); color: var(--ink-3); }
 .ptext { display: inline-block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pmini { flex: none; margin-left: auto; } /* holds a compact player; must not shrink, or the controls spill out */
-.player.mini { display: none; gap: 2px; width: max-content; } /* Chrome under-measures it otherwise */
-.player.mini .psteps, .player.mini .ptext, .player.mini .pt-label { display: none; }
-.player.mini .plabel { margin-left: 2px; }
-.player.mini .pbtn { width: 26px; height: 26px; }
 
 /* the medication story: one phone per approach, animated in lockstep */
 .tk-lanes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
@@ -972,15 +971,28 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
   .cols, .pair { grid-template-columns: 1fr; gap: 14px; }
   .colbar { display: none; }
   .cell-tag { display: flex; }
-  .player.mini { display: flex; } /* stacked sides get their own compact controls */
   .tk-lane-head, .cell-tag { flex-wrap: wrap; row-gap: 6px; } /* long titles push them to a new line */
-  .row-player { margin-left: 0; }
-  /* the section-wide bar: controls on one line, segments below sharing its full width so each
-     stays a 24px+ target (WCAG 2.5.8); the step name moves to their tooltips */
-  .player:not(.mini) { flex-wrap: wrap; row-gap: 2px; }
-  .player:not(.mini) .psteps { order: 1; flex: 1 0 100%; margin: 0; }
-  .player:not(.mini) .pstep { flex: 1; width: auto; min-width: 24px; }
-  .player:not(.mini) .ptext { display: none; }
+  /* The sides stack, so a section runs taller than the screen: its controls stick to the top
+     while it scrolls by. They get a backdrop only once stuck (see updateStuck()). */
+  .row-player, .tk-player {
+    position: sticky; top: 0; z-index: 10;
+    transition: background-color .2s, box-shadow .2s, filter .45s ease;
+  }
+  /* Edge to edge across the screen: out through the page's 16px gutter, and in a takeaway
+     through its card too (1px border + 20px padding). */
+  .row-player { margin: -2px -16px 14px; padding: 6px 16px; }
+  .tk-player { margin: 20px -37px 0; padding: 6px 37px; }
+  .row-player.stuck, .tk-player.stuck {
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    box-shadow: 0 1px 0 var(--border), 0 8px 20px rgb(0 0 0 / .1);
+  }
+  /* the bar: controls on one line, segments below sharing its full width so each stays a
+     24px+ target (WCAG 2.5.8); the step name moves to their tooltips */
+  .player { flex-wrap: wrap; row-gap: 2px; justify-content: center; }
+  .player .psteps { order: 1; flex: 1 0 100%; margin: 0; }
+  .player .pstep { flex: 1; width: auto; min-width: 24px; }
+  .player .plabel { order: 2; flex: 1 0 100%; justify-content: center; } /* the step's name, on its own line under the bars */
   .row { margin-top: 34px; scroll-margin-top: 16px; }
   .takeaway { margin-top: 44px; padding: 22px 20px 24px; }
   .tk-hero { align-items: flex-start; gap: 14px; }
@@ -988,6 +1000,25 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
   .tk-lanes { grid-template-columns: 1fr; }
   .tk-lane { padding: 14px 14px 16px; }
   .tk-research a, .ps-body a { white-space: normal; } /* long source names would overflow */
+}
+
+/* Fingers need bigger targets than a mouse pointer: 44px controls, as Apple's guidelines and
+   WCAG's enhanced target size (2.5.5) ask. Steps get a 4rem-tall tap area around their number
+   and thin bar. */
+@media (pointer: coarse) {
+  .pbtn { width: 44px; height: 44px; border-radius: 10px; }
+  .pbtn svg { width: 18px; height: 18px; }
+  .ptoggle { width: 108px; font-size: 14px; }
+  .pstep { height: 4rem; gap: 7px; }
+  .pidx { font-size: 12px; }
+  .player { row-gap: 0; }
+}
+@media (pointer: coarse) and (min-width: 761px) { .pstep { width: 44px; } } /* narrower, they share the bar's width */
+/* the steps' tall tap area already leaves room under their lines, so the pinned bar needs its
+   padding on top */
+@media (pointer: coarse) and (max-width: 760px) {
+  .row-player, .tk-player { padding-top: 14px; padding-bottom: 10px; }
+  .player .plabel { margin-top: -8px; } /* closer to its bars, into the steps' spare tap height */
 }
 </style>
 </head>
@@ -1733,7 +1764,7 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
   }
   const DIALOG = `<div class="dialog" aria-hidden="true"><b>Leave this page?</b><p>Your like hasn’t been saved yet.</p><div class="dbtns"><span>Stay</span><span class="leave">Leave</span></div></div>`;
 
-  // Title shown above a cell or lane when the sides stack, with a compact player.
+  // Title shown above a cell or lane when the sides stack.
   // It lives outside the part that resets, so the player controls survive every jump.
   const sideTitle = (mode) => mode === 'optimistic'
     ? 'Optimistic update <span class="pill bad">Bad</span>'
@@ -1746,9 +1777,8 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
       this.el = document.createElement('article');
       this.el.className = 'cell';
       this.el.dataset.mode = mode;
-      this.el.innerHTML = `<div class="cell-tag">${sideTitle(mode)}<div class="pmini"></div></div><div class="cell-body"></div>`;
+      this.el.innerHTML = `<div class="cell-tag">${sideTitle(mode)}</div><div class="cell-body"></div>`;
       this.body = this.el.querySelector('.cell-body');
-      this.miniHost = this.el.querySelector('.pmini');
       this.reset();
     }
     get intent() { return this.mode === 'intent'; }
@@ -2039,17 +2069,25 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
       const pair = this.el.querySelector('.pair');
       this.cells.forEach((c) => pair.appendChild(c.el));
       this.player = new Player(STEPS[sc.id], this.cells, this.el.querySelector('.row-player'), { section: this.el });
-      this.cells.forEach((c) => this.player.addView(c.miniHost, true));
     }
   }
 
-  // Share of `el` that's visible below the sticky column bar, relative to how much of it
-  // could fit. A cell taller than the screen counts as fully visible when it fills the screen.
+  // Share of `el` that's visible below whatever is stuck to the top of the screen (the column
+  // bar on wide screens, a section's controls on narrow ones), relative to how much of it could
+  // fit. A cell taller than the screen counts as fully visible when it fills the screen.
   const colbar = document.querySelector('.colbar');
+  function coveredTop() {
+    let top = 0;
+    const cb = colbar.getBoundingClientRect();
+    if (cb.height && cb.top <= 1) top = cb.bottom;
+    for (const bar of document.querySelectorAll('.row-player.stuck, .tk-player.stuck')) {
+      top = Math.max(top, bar.getBoundingClientRect().bottom);
+    }
+    return Math.max(0, top);
+  }
   function onScreen(el) {
     const r = el.getBoundingClientRect();
-    const cb = colbar.getBoundingClientRect();
-    const top = cb.height && cb.top <= 1 ? Math.max(0, cb.bottom) : 0;
+    const top = coveredTop();
     const bottom = window.innerHeight;
     const seen = Math.min(r.bottom, bottom) - Math.max(r.top, top);
     return Math.max(0, seen) / Math.min(r.height, bottom - top);
@@ -2071,7 +2109,7 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
   const DAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
   const TODAY = 3; // Thursday
 
-  const laneShell = (mode, title = sideTitle(mode)) => `<div class="tk-lane-head">${title}<div class="pmini"></div></div><div class="lane-body"></div>`;
+  const laneShell = (mode, title = sideTitle(mode)) => `<div class="tk-lane-head">${title}</div><div class="lane-body"></div>`;
 
   function phoneHTML(mode) {
     const opt = mode === 'optimistic';
@@ -2168,7 +2206,6 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
       this.mode = el.dataset.mode;
       el.innerHTML = laneShell(this.mode);
       this.body = el.querySelector('.lane-body');
-      this.miniHost = el.querySelector('.pmini');
       this.reset();
     }
     get intent() { return this.mode === 'intent'; }
@@ -2279,7 +2316,6 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
       this.mode = el.dataset.mode;
       el.innerHTML = laneShell(this.mode);
       this.body = el.querySelector('.lane-body');
-      this.miniHost = el.querySelector('.pmini');
       this.reset();
     }
     reset() {
@@ -2439,7 +2475,6 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
       this.r = ROUTES[this.mode];
       el.innerHTML = laneShell(this.mode, this.r.title);
       this.body = el.querySelector('.lane-body');
-      this.miniHost = el.querySelector('.pmini');
       this.reset();
     }
     get intent() { return this.mode === 'intent'; }
@@ -2632,7 +2667,6 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
       this.mode = el.dataset.mode;
       el.innerHTML = laneShell(this.mode);
       this.body = el.querySelector('.lane-body');
-      this.miniHost = el.querySelector('.pmini');
       this.reset();
       addEventListener('resize', () => { this.fitLists(); this.fitCaption(); });
     }
@@ -2909,7 +2943,6 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
       this.mode = el.dataset.mode;
       el.innerHTML = laneShell(this.mode);
       this.body = el.querySelector('.lane-body');
-      this.miniHost = el.querySelector('.pmini');
       this.reset();
       addEventListener('resize', () => this.fit());
     }
@@ -3026,7 +3059,7 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
       this.armed = true;    // autoplays when first scrolled into view
       this.timers = [];
       this.views = [];
-      this.addView(host, false);
+      this.addView(host);
     }
     get last() { return this.steps.length - 1; }
     get finished() { return this.i === this.last && this.held; }
@@ -3100,23 +3133,22 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
     prev() { this.select(this.i - 1); }
 
     // Controls: prev · play/pause · next · one segment per step · "2/5 · label" · replay.
-    // A mini view (stacked layouts) keeps only prev · play/pause · next · "2/5".
-    addView(host, mini) {
+    addView(host) {
       const segs = this.steps.map((s, j) =>
-        `<button class="pstep" type="button" data-i="${j}" title="${j + 1}. ${s.label}" aria-label="Step ${j + 1}: ${s.label}"><span class="pbar"><span class="pfill"></span></span></button>`).join('');
+        `<button class="pstep" type="button" data-i="${j}" title="${j + 1}. ${s.label}" aria-label="Step ${j + 1}: ${s.label}"><span class="pidx" aria-hidden="true">${j + 1}</span><span class="pbar"><span class="pfill"></span></span></button>`).join('');
       host.innerHTML = `
-        <div class="player${mini ? ' mini' : ''}" role="group" aria-label="Animation steps">
+        <div class="player" role="group" aria-label="Animation steps">
           <button class="pbtn" type="button" data-act="prev" aria-label="Previous step">${PICON.prev}</button>
           <button class="pbtn ptoggle" type="button" data-act="toggle"></button>
           <button class="pbtn" type="button" data-act="next" aria-label="Next step">${PICON.next}</button>
           <div class="psteps">${segs}</div>
-          <span class="plabel"><span class="pnum"></span><span class="ptext"></span></span>
+          <span class="plabel"><span class="ptext"></span></span>
         </div>`;
       const root = host.firstElementChild;
       const q = (s) => root.querySelector(s);
       const view = {
         toggle: q('[data-act="toggle"]'), prev: q('[data-act="prev"]'), next: q('[data-act="next"]'),
-        num: q('.pnum'), text: q('.ptext'), segs: [...root.querySelectorAll('.pstep')], fill: null,
+        text: q('.ptext'), segs: [...root.querySelectorAll('.pstep')], fill: null,
       };
       root.addEventListener('click', (e) => {
         const seg = e.target.closest('.pstep');
@@ -3141,7 +3173,6 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
 
     // `entering`: a step just started, so its segment fills over the step's duration.
     render(entering = false) {
-      const n = this.steps.length;
       const i = this.i;
       for (const v of this.views) {
         const [icon, label] = this.toggleFace();
@@ -3149,7 +3180,6 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
         v.toggle.setAttribute('aria-label', label === 'Replay' ? 'Replay from the start' : label);
         v.prev.disabled = i <= 0;
         v.next.disabled = i >= this.last;
-        v.num.textContent = `${i < 0 ? '–' : i + 1}/${n}`;
         swap(v.text, i < 0 ? 'Plays when you scroll here' : this.steps[i].label);
         v.segs.forEach((seg, j) => {
           seg.classList.toggle('done', j < i);
@@ -3214,7 +3244,6 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
     const [Lane, steps, makeCtx] = LANE_KINDS[Object.keys(LANE_KINDS).find((k) => laneEls[0].classList.contains(k))];
     const lanes = laneEls.map((el) => new Lane(el));
     const player = new Player(steps, lanes, section.querySelector('.tk-player'), { section, makeCtx });
-    lanes.forEach((l) => player.addView(l.miniHost, true));
     players.push(player);
   });
 
@@ -3327,16 +3356,25 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
     const r = colbar.getBoundingClientRect();
     colbar.classList.toggle('stuck', r.top <= 0 && r.bottom > 0);
   }
+  // On narrow screens a section's controls stick to the top (CSS); mark the one that's
+  // pinned there, so it gets a backdrop.
+  const NARROW = matchMedia('(max-width: 760px)');
+  function updateStuck() {
+    for (const bar of document.querySelectorAll('.row-player, .tk-player')) {
+      bar.classList.toggle('stuck', NARROW.matches && Math.abs(bar.getBoundingClientRect().top) < 1);
+    }
+  }
 
   let dimFrame = 0;
   const onScroll = () => {
     scheduleCheck();
-    if (!dimFrame) dimFrame = requestAnimationFrame(() => { dimFrame = 0; refreshDim(); updateColbar(); });
+    if (!dimFrame) dimFrame = requestAnimationFrame(() => { dimFrame = 0; updateStuck(); refreshDim(); updateColbar(); });
   };
 
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', onScroll);
   document.addEventListener('visibilitychange', scheduleCheck);
+  updateStuck();
   refreshDim();
   updateColbar();
   scheduleCheck();
