@@ -1,0 +1,39 @@
+name: A case for optimistic updates
+description: Know when showing an unsaved result works better than showing a pending state? Tell us.
+title: "Use case: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for challenging the idea. Talking things through helps us get closer to the truth. Describe what the user sees and what happens if the request fails.
+
+  - type: textarea
+    id: action
+    attributes:
+      label: What does the user do?
+      description: Describe the action and the UI's immediate response.
+      placeholder: "Example: The user drags a card to another column on a Kanban board, and it moves there before the server saves the change."
+    validations:
+      required: true
+
+  - type: textarea
+    id: failure
+    attributes:
+      label: What if it fails?
+      description: What happens if the request fails, stalls, or is interrupted when the user leaves? Why is this acceptable?
+    validations:
+      required: true
+
+  - type: textarea
+    id: value
+    attributes:
+      label: Why is this better?
+      description: What does the user gain compared with showing a pending state until the server confirms?
+    validations:
+      required: true
+
+  - type: input
+    id: example
+    attributes:
+      label: Real-world example (optional)
+      description: Name an app or product that uses this pattern, if you know one.
