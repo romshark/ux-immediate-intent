@@ -460,12 +460,8 @@ h1 {
   border: 1px solid var(--border); box-shadow: var(--shadow);
   scroll-margin-top: 16px;
 }
-.tk-title {
-  margin: 0 0 18px; font-size: 12px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase;
-  color: var(--ink-3);
-}
-.takeaway:hover .anchor { opacity: 1; transform: none; }
-.takeaway .anchor { letter-spacing: 0; }
+.tk-hero:hover .anchor { opacity: 1; transform: none; }
+.tk-big .anchor { letter-spacing: 0; font-weight: 500; }
 .tk-hero { display: flex; align-items: center; gap: 22px; }
 .takeaway + .takeaway { margin-top: 24px; }
 .tk-icon {
@@ -474,6 +470,7 @@ h1 {
 }
 .tk-icon[data-icon="hourglass"] { color: var(--warn); }
 .tk-icon[data-icon="bolt"] { color: var(--info); }
+.tk-icon[data-icon="sparkles"] { color: #a259e6; }
 .tk-icon svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .tk-big {
   margin: 0; font-size: clamp(22px, 3.2vw, 32px); line-height: 1.15; font-weight: 750;
@@ -494,6 +491,8 @@ h1 {
 .tk-research li::before { content: ''; position: absolute; left: 3px; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--warn); }
 #takeaway-1 .tk-research li::before { background: var(--red); } /* match the takeaway's icon */
 #takeaway-3 .tk-research li::before { background: var(--info); }
+#takeaway-4 .tk-research li::before { background: #a259e6; }
+.tk-research code { padding: 1px 5px; border-radius: 4px; font: 500 12.5px/1.4 var(--mono); background: var(--surface-2); }
 /* collapsible resource groups: the title is the toggle */
 .tk-group + .tk-group { margin-top: 6px; }
 .tk-group > summary {
@@ -609,8 +608,6 @@ h1 {
 .player.mini .pbtn { width: 26px; height: 26px; }
 
 /* the medication story: one phone per approach, animated in lockstep */
-.tk-top { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
-.tk-top .tk-title { margin: 0; }
 .tk-lanes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
 .tk-lane {
   display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 16px 18px 18px;
@@ -620,7 +617,7 @@ h1 {
 .tk-lane.dim { opacity: .5; }
 .tk-lane.dim:hover { opacity: 1; }
 .tk-lane-head { align-self: stretch; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; }
-.phone-cap, .rt-cap {
+.phone-cap, .rt-cap, .kb-cap {
   margin: 0; min-height: 2.9em; max-width: 300px; text-align: center;
   font-size: 14px; line-height: 1.45; color: var(--ink-2); text-wrap: balance;
 }
@@ -764,7 +761,7 @@ h1 {
 /* takeaway 3: one tap, over a far and slow backend vs. a near and fast one */
 .rt-lane { align-items: stretch; }
 .rt-lane .tk-out { margin-top: auto; align-self: center; }
-.rt-cap { align-self: center; }
+.rt-cap, .kb-cap { align-self: center; }
 .rt-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .rt-watch { font: 650 28px/1 var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
 .rt-watch small { margin-left: 3px; font-size: 14px; color: var(--ink-3); letter-spacing: 0; }
@@ -775,6 +772,68 @@ h1 {
 .rt-meta b { color: var(--ink); font-weight: 650; }
 .rt-try { margin-top: 6px; font-size: 12.5px; font-weight: 600; color: var(--info); }
 .rt-lane[data-mode="optimistic"] .rt-try { color: var(--bad); }
+
+/* takeaway 4: moving a Kanban card from Backlog to In Progress, and the move failing */
+.kb-lane { align-items: stretch; }
+.kb-lane .tk-out { margin-top: auto; align-self: center; }
+.kb-wrap { position: relative; }
+.kb { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; } /* always equal columns */
+.kb-col {
+  padding: 8px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border);
+  transition: background-color .3s, border-color .3s;
+}
+.kb-col.over { /* the drop target, while a card hovers over it */
+  border-color: color-mix(in srgb, var(--info) 55%, var(--border));
+  background: color-mix(in srgb, var(--info) 6%, var(--surface));
+}
+.kb-head {
+  display: flex; align-items: center; gap: 6px; padding: 2px 4px 8px;
+  font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3);
+}
+.kb-n { padding: 1px 6px; border-radius: 999px; background: var(--surface-2); font-size: 10.5px; letter-spacing: 0; color: var(--ink-2); }
+.kb-list { position: relative; display: flex; flex-direction: column; gap: 8px; } /* height set by fitLists() */
+.kb-card {
+  position: relative; padding: 9px 10px; border-radius: 10px;
+  background: var(--surface-2); border: 1px solid var(--border); box-shadow: 0 1px 2px rgb(0 0 0 / .05);
+  transition: box-shadow .2s;
+}
+.kb-card.lifted { z-index: 3; box-shadow: 0 12px 26px rgb(0 0 0 / .18); }
+.kb-title { font-size: 13px; font-weight: 600; line-height: 1.3; }
+.kb-meta { display: flex; align-items: center; gap: 6px; margin-top: 7px; min-width: 0; }
+.kb-tag { flex: none; padding: 2px 6px; border-radius: 5px; font-size: 10.5px; font-weight: 700; background: var(--info-soft); color: var(--info); }
+.kb-tag.bug { background: var(--bad-soft); color: var(--bad); }
+.kb-tag.docs { background: var(--good-soft); color: var(--good); }
+.kb-tag.ui { background: var(--warn-soft); color: var(--warn); }
+.kb-avatar {
+  flex: none; margin-left: auto; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 9px; font-weight: 700; color: #fff; background: linear-gradient(135deg, #ffb36b, #f0587b 55%, #8a5cf6);
+}
+.kb-moving { display: none; align-items: center; gap: 5px; min-width: 0; font-size: 11px; font-weight: 650; color: var(--info); }
+.kb-moving > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } /* shortens on narrow cards rather than wrapping */
+.kb-moving::before { flex: none; }
+.kb-moving::before {
+  content: ''; width: 9px; height: 9px; border-radius: 50%; box-sizing: border-box;
+  border: 2px solid currentColor; border-right-color: transparent; animation: spin .8s linear infinite;
+}
+.kb-card.moving .kb-moving { display: inline-flex; }
+.kb-card.moving { animation: kb-pulse 1.3s ease-in-out infinite; }
+@keyframes kb-pulse { 50% { background: var(--info-soft); border-color: color-mix(in srgb, var(--info) 45%, var(--border)); } }
+.kb-card.snapped { animation: kb-snap .9s ease-out; } /* the optimistic rollback, landing back with a jolt */
+@keyframes kb-snap { from { background: var(--bad-soft); border-color: var(--bad); } }
+.kb-card.confirmed { animation: kb-ok .9s ease-out; } /* the server confirmed this move */
+@keyframes kb-ok { from { background: var(--good-soft); border-color: var(--good); } }
+.kb-ghost { /* where the dragged card came from */
+  position: absolute; border-radius: 10px; pointer-events: none;
+  border: 1.5px dashed color-mix(in srgb, var(--ink) 22%, var(--border));
+}
+.kb-wrap .p-cursor { z-index: 6; }
+/* a toast in the board's bottom-right corner, over the empty space below the cards */
+.kb-wrap .toast {
+  top: auto; left: auto; right: 10px; bottom: 10px; z-index: 5;
+  width: max-content; max-width: min(280px, calc(100% - 20px)); white-space: normal; text-align: left;
+  transform: translateX(16px);
+}
+.kb-wrap .toast.show { transform: none; }
 .rt-try:empty { display: none; }
 
 @media (max-width: 760px) {
@@ -839,13 +898,10 @@ h1 {
   </section>
 
   <section class="takeaway" id="takeaway-1" aria-labelledby="takeaway-1-title">
-    <div class="tk-top">
-      <h2 class="tk-title" id="takeaway-1-title">Takeaway 1<a class="anchor" href="#takeaway-1" aria-label="Link to takeaway 1">#</a></h2>
-    </div>
     <div class="tk-hero">
       <span class="tk-icon" data-icon="brokenHeart" aria-hidden="true"></span>
       <div>
-        <p class="tk-big">Immediate intent can save lives!</p>
+        <h2 class="tk-big" id="takeaway-1-title">Immediate intent can save lives!<a class="anchor" href="#takeaway-1" aria-label="Link to this takeaway">#</a></h2>
         <p class="tk-sub">Picture a medication tracker. You take your morning pill 💊, tap <b>Track Pill</b> and close the app. That evening, you open it again, and... <i>didn't I install this app to <b>help</b> me remember</i>?!</p>
       </div>
     </div>
@@ -872,13 +928,10 @@ h1 {
   </section>
 
   <section class="takeaway" id="takeaway-2" aria-labelledby="takeaway-2-title">
-    <div class="tk-top">
-      <h2 class="tk-title" id="takeaway-2-title">Takeaway 2<a class="anchor" href="#takeaway-2" aria-label="Link to takeaway 2">#</a></h2>
-    </div>
     <div class="tk-hero">
       <span class="tk-icon" data-icon="hourglass" aria-hidden="true"></span>
       <div>
-        <p class="tk-big">Optimistic updates <s>save</s> <b>waste</b> time.</p>
+        <h2 class="tk-big" id="takeaway-2-title">Optimistic updates <s>save</s> <b>waste</b> time.<a class="anchor" href="#takeaway-2" aria-label="Link to this takeaway">#</a></h2>
         <p class="tk-sub">Once an app has lied to you, you stop trusting it. So you double-check everything yourself.</p>
       </div>
     </div>
@@ -905,13 +958,10 @@ h1 {
   </section>
 
   <section class="takeaway" id="takeaway-3" aria-labelledby="takeaway-3-title">
-    <div class="tk-top">
-      <h2 class="tk-title" id="takeaway-3-title">Takeaway 3<a class="anchor" href="#takeaway-3" aria-label="Link to takeaway 3">#</a></h2>
-    </div>
     <div class="tk-hero">
       <span class="tk-icon" data-icon="bolt" aria-hidden="true"></span>
       <div>
-        <p class="tk-big">Don’t <i>pretend</i> to be fast. <i>Be</i> fast.</p>
+        <h2 class="tk-big" id="takeaway-3-title">Don’t <i>pretend</i> to be fast. <i>Be</i> fast.<a class="anchor" href="#takeaway-3" aria-label="Link to this takeaway">#</a></h2>
         <p class="tk-sub">Under about 100 ms, a response <a href="https://www.nngroup.com/articles/response-times-3-important-limits/" target="_blank" rel="noopener">feels instant</a>, so you can even skip the pending state when the response arrives that fast. Get there for real, with a faster backend and servers close to your users.</p>
       </div>
     </div>
@@ -943,6 +993,45 @@ h1 {
           <li><b>See how far away your users are.</b> Real round-trip times between cities around the world. <a href="https://wondernetwork.com/pings" target="_blank" rel="noopener">WonderNetwork global pings</a></li>
           <li><b>Serve from the edge.</b> How CDNs put content on servers near your users. <a href="https://www.cloudflare.com/learning/cdn/what-is-a-cdn/" target="_blank" rel="noopener">Cloudflare Learning Center</a></li>
           <li><b>Bring the data along.</b> Replication and its trade-offs, for when the database has to be close too. <a href="https://dataintensive.net/" target="_blank" rel="noopener">Martin Kleppmann, Designing Data-Intensive Applications</a></li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <section class="takeaway" id="takeaway-4" aria-labelledby="takeaway-4-title">
+    <div class="tk-hero">
+      <span class="tk-icon" data-icon="sparkles" aria-hidden="true"></span>
+      <div>
+        <h2 class="tk-big" id="takeaway-4-title">We don't have to block interaction.<a class="anchor" href="#takeaway-4" aria-label="Link to this takeaway">#</a></h2>
+        <p class="tk-sub">There's no need to freeze the board to remain honest, just show the intent on the card and keep the position. If it fails, return the card to its last confirmed position and explain what happened.</p>
+      </div>
+    </div>
+
+    <div class="tk-player"></div>
+
+    <div class="tk-lanes">
+      <div class="tk-lane kb-lane" data-mode="optimistic"></div>
+      <div class="tk-lane kb-lane" data-mode="intent"></div>
+    </div>
+
+    <div class="tk-research">
+      <details class="tk-group">
+        <summary class="tk-research-title">Get the details right</summary>
+        <ul>
+          <li><b>Cancel what’s outdated.</b> Abort an in-flight request when the user moves the card again. <a href="https://developer.mozilla.org/en-US/docs/Web/API/AbortController" target="_blank" rel="noopener">MDN, AbortController</a></li>
+          <li><b>Ignore late answers.</b> Why an old response can overwrite a newer one, and the simple flag that prevents it. <a href="https://react.dev/learn/synchronizing-with-effects#fetching-data" target="_blank" rel="noopener">React docs, Fetching data</a></li>
+          <li><b>Make retries safe.</b> Idempotency keys, from the API that made them popular. <a href="https://stripe.com/blog/idempotency" target="_blank" rel="noopener">Stripe, Designing APIs with idempotency</a></li>
+          <li><b>Send where, not how.</b> Which requests can be repeated without side effects, and why. <a href="https://developer.mozilla.org/en-US/docs/Glossary/Idempotent" target="_blank" rel="noopener">MDN, Idempotent</a></li>
+          <li><b>Don’t overwrite newer changes.</b> <code>ETag</code> and <code>If-Match</code> turn a silent clash into a clear error. <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Conditional_requests" target="_blank" rel="noopener">MDN, HTTP conditional requests</a></li>
+        </ul>
+      </details>
+      <details class="tk-group">
+        <summary class="tk-research-title">Make it smooth</summary>
+        <ul>
+          <li><b>Animate layout changes.</b> The technique behind the sliding cards, fast even on slow devices. <a href="https://aerotwist.com/blog/flip-your-animations/" target="_blank" rel="noopener">Paul Lewis, FLIP Your Animations</a></li>
+          <li><b>Show what’s pending.</b> React’s <code>useTransition</code> gives you an <code>isPending</code> flag for exactly this. <a href="https://react.dev/reference/react/useTransition" target="_blank" rel="noopener">React docs, useTransition</a></li>
+          <li><b>Design the drop.</b> Drop indicators, drag handles and keyboard alternatives. <a href="https://atlassian.design/components/pragmatic-drag-and-drop/design-guidelines" target="_blank" rel="noopener">Atlassian, Pragmatic drag and drop</a></li>
+          <li><b>Respect reduced motion.</b> Tone animations down for people who ask their system for less motion. <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion" target="_blank" rel="noopener">MDN, prefers-reduced-motion</a></li>
         </ul>
       </details>
     </div>
@@ -1007,6 +1096,7 @@ h1 {
     star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.84 5.76 6.36.92-4.6 4.49 1.09 6.33L12 17.31l-5.69 2.99 1.09-6.33-4.6-4.49 6.36-.92z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>',
     phone: stroke('<rect x="7" y="3" width="10" height="18" rx="2.2"/><path d="M11 17.8h2"/>'),
     bolt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.6 2.5 4.8 13.4h6.1l-1.5 8.1 8.8-10.9h-6.1z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>',
+    sparkles: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3.5c.5 3.6 2.4 5.5 6 6-3.6.5-5.5 2.4-6 6-.5-3.6-2.4-5.5-6-6 3.6-.5 5.5-2.4 6-6z" fill="currentColor"/><path d="M18 13.2c.3 2 1.3 3 3.3 3.3-2 .3-3 1.3-3.3 3.3-.3-2-1.3-3-3.3-3.3 2-.3 3-1.3 3.3-3.3z" fill="currentColor" opacity=".7"/><path d="M18.6 2.4c.2 1.2.8 1.8 2 2-1.2.2-1.8.8-2 2-.2-1.2-.8-1.8-2-2 1.2-.2 1.8-.8 2-2z" fill="currentColor" opacity=".55"/></svg>',
     issue: stroke('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/>'),
     share: stroke('<path d="M12 3.5v11"/><path d="M7.5 8 12 3.5 16.5 8"/><path d="M5 12.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6.5"/>'),
     pill: stroke('<g transform="rotate(-45 12 12)"><path d="M12 7.25H7.25a4.75 4.75 0 0 0 0 9.5H12z" fill="currentColor" stroke="none" opacity=".45"/><rect x="2.5" y="7.25" width="19" height="9.5" rx="4.75"/><path d="M12 7.25v9.5"/></g>'),
@@ -2177,6 +2267,272 @@ h1 {
     finish() { this.out.classList.add('show'); }
   }
 
+  // ---------- takeaway 4: moving two Kanban cards; one move fails ----------
+  const KB_OUT = {
+    optimistic: ['bad', '✗ Showed both as done, then took one back'],
+    intent: ['good', '✓ Honest, and still delightful'],
+  };
+  // The cards that get moved: a's move fails, b's goes through.
+  const KB_CARDS = {
+    a: ['Fix login redirect', 'bug', 'JP'],
+    b: ['Add rate limiting', 'api', 'RS'],
+  };
+
+  function kanbanHTML(mode) {
+    const card = (title, tag, who, id) =>
+      `<div class="kb-card"${id ? ` data-id="${id}"` : ''}><div class="kb-title">${title}</div>` +
+      `<div class="kb-meta"><span class="kb-tag ${tag}">${tag}</span>${id ? '<span class="kb-moving"><span>Moving…</span></span>' : ''}<span class="kb-avatar">${who}</span></div></div>`;
+    const [kind, out] = KB_OUT[mode];
+    return `
+      <div class="kb-wrap">
+        <div class="kb">
+          <div class="kb-col" data-col="backlog">
+            <div class="kb-head">Backlog <span class="kb-n"></span></div>
+            <div class="kb-list">${card(...KB_CARDS.a, 'a')}${card(...KB_CARDS.b, 'b')}${card('Update onboarding docs', 'docs', 'AK')}</div>
+          </div>
+          <div class="kb-col" data-col="doing">
+            <div class="kb-head">In progress <span class="kb-n"></span></div>
+            <div class="kb-list">${card('Dark mode polish', 'ui', 'MS')}</div>
+          </div>
+        </div>
+        <span class="p-cursor">${ICON.cursor}</span>
+        <div class="toast" role="status"></div>
+      </div>
+      <p class="kb-cap">You drag “${KB_CARDS.a[0]}” to In Progress.</p>
+      <span class="tk-out ${kind}">${out}</span>`;
+  }
+
+  // Point at card `id`, pick it up and carry it to the top of In Progress.
+  const dragStep = (label, id, caption) => ({ label, ms: 1600, run(l, at) {
+    if (caption) at(0, () => l.caption(caption));
+    dragTo(l, at, id, 'top');
+  } });
+  function dragTo(l, at, id, where) {
+    at(0, () => l.pointAt(id));
+    at(450, () => l.grab(id));
+    at(600, () => l.drag(id, 750, where));
+    at(1100, () => l.hover(true));
+  }
+
+  const KANBAN_STEPS = [
+    dragStep('Drag a card', 'a'),
+    { label: 'Drop it in In Progress', ms: 1300, run(l, at) {
+      at(0, () => {
+        l.drop('a');
+        if (l.intent) {
+          l.setMoving('a', true);
+          l.caption('It lands with a “Moving…” badge while the server confirms.');
+        } else {
+          l.caption('It lands in In Progress, as if the move were done.');
+        }
+      });
+    } },
+    dragStep('Drag a second card', 'b', `Meanwhile, you drag “${KB_CARDS.b[0]}” over too.`),
+    { label: 'Drop it too', ms: 1400, run(l, at) {
+      at(0, () => {
+        l.drop('b');
+        if (l.intent) {
+          l.setMoving('b', true);
+          l.caption('Each card shows its own “Moving…” state.');
+        } else {
+          l.caption('It lands too. Both cards look done.');
+        }
+      });
+    } },
+    { label: 'Move the first card again', ms: 2300, run(l, at) {
+      // Still pending, the first card is dragged below the last card in In Progress.
+      at(0, () => l.caption(l.intent
+        ? 'You move it again while it’s still “Moving…”. Its old request is aborted, and a new one is sent.'
+        : 'You move it again, below the last card. It still looks done.'));
+      dragTo(l, at, 'a', 'bottom');
+      at(1450, () => l.drop('a', 'bottom'));
+    } },
+    { label: 'The first card’s move fails', ms: 1700, run(l, at) {
+      at(0, () => {
+        l.toast(`Couldn’t move “${KB_CARDS.a[0]}”. Please try again.`);
+        if (l.intent) {
+          l.setMoving('a', false);
+          l.returnCard('a', true);
+          l.caption('The move fails, so it glides back to Backlog, its last confirmed spot. The other card is still moving.');
+        } else {
+          l.returnCard('a', false);
+          l.caption('The first move fails: that card snaps back to Backlog.');
+        }
+      });
+    } },
+    { label: 'The second move goes through', ms: 1400, run(l, at) {
+      at(0, () => {
+        if (l.intent) {
+          l.setMoving('b', false);
+          l.confirm('b');
+          l.caption('The second move is confirmed, and its card settles in.');
+        } else {
+          l.caption('The second move goes through. Nothing changes: it already looked done.');
+        }
+      });
+    } },
+    { label: 'Result', ms: 900, run(l, at) { at(0, () => l.finish()); } },
+  ];
+
+  class KanbanLane {
+    constructor(el) {
+      this.el = el;
+      this.mode = el.dataset.mode;
+      el.innerHTML = laneShell(this.mode);
+      this.body = el.querySelector('.lane-body');
+      this.miniHost = el.querySelector('.pmini');
+      this.reset();
+      addEventListener('resize', () => this.fitLists());
+    }
+    get intent() { return this.mode === 'intent'; }
+
+    reset() {
+      this.body.innerHTML = kanbanHTML(this.mode);
+      const q = (sel) => this.body.querySelector(sel);
+      this.wrap = q('.kb-wrap'); this.cursor = q('.p-cursor');
+      this.cards = { a: q('[data-id="a"]'), b: q('[data-id="b"]') };
+      this.cols = { backlog: q('[data-col="backlog"]'), doing: q('[data-col="doing"]') };
+      this.lists = { backlog: this.cols.backlog.querySelector('.kb-list'), doing: this.cols.doing.querySelector('.kb-list') };
+      this.toastEl = q('.toast'); this.cap = q('.kb-cap'); this.out = q('.tk-out');
+      this.drags = {}; this.ghost = null;
+      this.count();
+      this.fitLists();
+    }
+    // Make both columns as tall as their fullest moment (three cards), so the board never
+    // changes height as cards move. Card heights depend on width, so this re-runs on resize.
+    fitLists() {
+      const h = (c) => c.offsetHeight;
+      const others = [...this.wrap.querySelectorAll('.kb-card:not([data-id])')];
+      const gap = parseFloat(getComputedStyle(this.lists.backlog).rowGap) || 0;
+      const fullest = h(this.cards.a) + h(this.cards.b) + Math.max(...others.map(h)) + 2 * gap;
+      for (const list of Object.values(this.lists)) list.style.minHeight = `${Math.ceil(fullest)}px`;
+    }
+    count() {
+      for (const k of ['backlog', 'doing']) {
+        this.cols[k].querySelector('.kb-n').textContent = this.lists[k].querySelectorAll('.kb-card').length;
+      }
+    }
+    // Move cards in the DOM with `change`, then animate each from where it was to where it lands
+    // (FLIP). `animateMoved` animates `card`; `others` slides the rest into place.
+    rearrange(card, change, animateMoved, others = true) {
+      const cards = [...this.wrap.querySelectorAll('.kb-card')];
+      const before = new Map(cards.map((c) => [c, c.getBoundingClientRect()]));
+      change();
+      this.count();
+      for (const c of cards) {
+        const a = before.get(c);
+        const b = c.getBoundingClientRect();
+        const dx = a.left - b.left;
+        const dy = a.top - b.top;
+        if (c === card) animateMoved(dx, dy);
+        else if (others && (dx || dy)) {
+          c.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 320, easing: 'ease-out' });
+        }
+      }
+    }
+
+    pointAt(id) {
+      const w = this.wrap.getBoundingClientRect();
+      const c = this.cards[id].getBoundingClientRect();
+      this.cursor.style.left = `${c.left - w.left + c.width * .35}px`;
+      this.cursor.style.top = `${c.top - w.top + c.height * .45}px`;
+      this.cursor.animate(CURSOR_IN, { duration: 450, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
+    }
+    // Pick the card up: it lifts, and if it's leaving its column, a dashed outline marks the
+    // spot it left. (Within In Progress the other cards close the gap instead.)
+    grab(id) {
+      const card = this.cards[id];
+      if (card.parentElement !== this.lists.doing) {
+        const g = document.createElement('div');
+        g.className = 'kb-ghost';
+        Object.assign(g.style, {
+          left: `${card.offsetLeft}px`, top: `${card.offsetTop}px`,
+          width: `${card.offsetWidth}px`, height: `${card.offsetHeight}px`,
+        });
+        card.parentElement.appendChild(g);
+        this.ghost = g;
+      }
+      card.classList.add('lifted');
+      this.cursor.animate([{ transform: 'translate(0, 0) scale(1)' }, { transform: 'translate(0, 0) scale(.85)' }], { duration: 150, fill: 'forwards' });
+    }
+    // Where card `id` will sit in In Progress: at the top, or at the bottom below the others.
+    spot(id, where) {
+      const list = this.lists.doing;
+      const r = list.getBoundingClientRect();
+      if (where === 'top') return { left: r.left, top: r.top };
+      const gap = parseFloat(getComputedStyle(list).rowGap) || 0;
+      const others = [...list.querySelectorAll('.kb-card')].filter((c) => c !== this.cards[id]);
+      return { left: r.left, top: r.top + others.reduce((sum, c) => sum + c.offsetHeight + gap, 0) };
+    }
+    // Carry the card (and the pointer) to its spot in In Progress.
+    drag(id, ms, where = 'top') {
+      const c = this.cards[id].getBoundingClientRect();
+      const t = this.spot(id, where);
+      const dx = t.left - c.left;
+      const dy = t.top - c.top;
+      const opts = { duration: ms, easing: 'cubic-bezier(.45,.05,.4,1)', fill: 'forwards' };
+      this.drags[id] = this.cards[id].animate([{ transform: 'none' }, { transform: `translate(${dx}px, ${dy}px) rotate(2deg) scale(1.03)` }], opts);
+      this.cursor.animate([{ transform: 'translate(0, 0) scale(.85)' }, { transform: `translate(${dx}px, ${dy}px) scale(.85)` }], opts);
+      this.makeRoom(id, where, opts);
+    }
+    // While a card is carried over, the In Progress cards in its way slide aside: down to make
+    // room at the top, or up to fill the gap it leaves when it moves to the bottom.
+    makeRoom(id, where, opts) {
+      const card = this.cards[id];
+      const list = this.lists.doing;
+      const shift = card.offsetHeight + (parseFloat(getComputedStyle(list).rowGap) || 0);
+      this.room = [];
+      for (const c of list.querySelectorAll('.kb-card')) {
+        if (c === card) continue;
+        const after = card.parentElement === list && (card.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING);
+        const dy = where === 'top' ? shift : after ? -shift : 0;
+        if (dy) this.room.push(c.animate([{ transform: 'none' }, { transform: `translateY(${dy}px)` }], opts));
+      }
+    }
+    hover(on) { this.cols.doing.classList.toggle('over', on); }
+    drop(id, where = 'top') {
+      const card = this.cards[id];
+      this.rearrange(card, () => {
+        this.drags[id]?.cancel();
+        delete this.drags[id];
+        this.room?.forEach((a) => a.cancel());
+        this.room = [];
+        card.classList.remove('lifted');
+        this.ghost?.remove();
+        this.ghost = null;
+        this.hover(false);
+        if (where === 'top') this.lists.doing.prepend(card);
+        else this.lists.doing.append(card);
+      }, (dx, dy) => card.animate(
+        [{ transform: `translate(${dx}px, ${dy}px) rotate(2deg) scale(1.03)` }, { transform: 'none' }],
+        { duration: 380, easing: 'cubic-bezier(.2,.8,.3,1.15)' }));
+      this.cursor.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' });
+    }
+    setMoving(id, on) { this.cards[id].classList.toggle('moving', on); }
+    confirm(id) { this.cards[id].classList.add('confirmed'); }
+    // Back to Backlog: gliding along an arc (immediate intent), or in one jump (optimistic rollback).
+    returnCard(id, animated) {
+      const card = this.cards[id];
+      this.rearrange(card, () => this.lists.backlog.prepend(card), (dx, dy) => {
+        if (animated) {
+          card.animate([
+            { transform: `translate(${dx}px, ${dy}px)` },
+            { transform: `translate(${dx / 2}px, ${dy / 2 - 22}px) rotate(-3deg) scale(1.03)`, offset: .5 },
+            { transform: 'none' },
+          ], { duration: 750, easing: 'ease-in-out' });
+        } else {
+          card.classList.add('snapped');
+        }
+      }, animated);
+    }
+    toast(text) {
+      this.toastEl.innerHTML = `${ICON.warn}<span>${text}</span>`;
+      this.toastEl.classList.add('show');
+    }
+    caption(text) { swap(this.cap, text); }
+    finish() { this.out.classList.add('show'); }
+  }
+
   // ---------- stepped player ----------
   const PICON = {
     play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>',
@@ -2380,6 +2736,7 @@ h1 {
     'phone-lane': [PhoneLane, PHONE_STEPS, phoneCtx],
     'ck-lane': [CheckLane, CHECK_STEPS],
     'rt-lane': [RouteLane, ROUTE_STEPS],
+    'kb-lane': [KanbanLane, KANBAN_STEPS],
   };
   document.querySelectorAll('.takeaway').forEach((section) => {
     const laneEls = [...section.querySelectorAll('.tk-lane')];
