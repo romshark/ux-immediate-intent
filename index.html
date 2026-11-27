@@ -46,6 +46,7 @@
   --warn-soft: #fcf1dc;
   --info: #3563d0;
   --info-soft: #e7edfb;
+  --arc-core: #2f74ff; --arc-glow: #a9cfff; /* electric arcs from the broken chip */
 
   --shadow: 0 1px 2px rgb(20 20 30 / .04), 0 6px 20px rgb(20 20 30 / .05);
   --star: #f2b200;
@@ -59,7 +60,7 @@
     --good: #4cc581; --good-soft: #15301f;
     --bad: #ff6b6b; --bad-soft: #3a1d1d;
     --warn: #f0b04a; --warn-soft: #382c14;
-    --info: #7ea3ff; --info-soft: #1b2440;
+    --info: #7ea3ff; --info-soft: #1b2440; --arc-core: #f3faff; --arc-glow: #3d8bff;
     --shadow: none;
   }
 }
@@ -71,7 +72,7 @@
   --good: #4cc581; --good-soft: #15301f;
   --bad: #ff6b6b; --bad-soft: #3a1d1d;
   --warn: #f0b04a; --warn-soft: #382c14;
-  --info: #7ea3ff; --info-soft: #1b2440;
+  --info: #7ea3ff; --info-soft: #1b2440; --arc-core: #f3faff; --arc-glow: #3d8bff;
   --shadow: none;
 }
 
@@ -81,23 +82,23 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 15px/1.5 var(--font);
+  font: 1rem/1.5 var(--font);
   -webkit-font-smoothing: antialiased;
 }
 .wrap { max-width: 1120px; margin: 0 auto; padding: 48px 20px 72px; }
 
 /* ---------- hero ---------- */
 .eyebrow {
-  font-size: 12px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase;
+  font-size: .75rem; font-weight: 650; letter-spacing: .08em; text-transform: uppercase;
   color: var(--ink-3);
 }
 h1 {
-  font-size: clamp(28px, 4.2vw, 42px); line-height: 1.08; letter-spacing: -.022em;
+  font-size: clamp(1.75rem, 4.2vw, 2.625rem); line-height: 1.08; letter-spacing: -.022em;
   margin: 10px 0 14px; font-weight: 750; text-wrap: balance;
 }
-.lede { max-width: 700px; margin: 0; color: var(--ink-2); font-size: 17px; text-wrap: pretty; }
+.lede { max-width: 700px; margin: 0; color: var(--ink-2); font-size: 1.125rem; text-wrap: pretty; }
 /* scope note under the intro; the disclosure itself is styled with .cta-ps further down */
-.scope { margin-top: 14px; max-width: 700px; font-size: 14.5px; color: var(--ink-2); }
+.scope { margin-top: 14px; max-width: 700px; font-size: 1rem; color: var(--ink-2); }
 details.scope > summary { display: inline-block; } /* focus ring and hit area hug the text */
 .scope-body {
   margin-top: 10px; padding: 12px 16px; text-wrap: pretty;
@@ -111,7 +112,7 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
 .btn {
   all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 7px;
   height: 34px; padding: 0 13px; border-radius: 9px; cursor: pointer;
-  font: 600 13.5px/1 var(--font); color: var(--ink);
+  font: 600 1rem/1 var(--font); color: var(--ink);
   background: var(--surface); border: 1px solid var(--border);
   transition: background-color .2s, transform .1s, opacity .2s;
 }
@@ -129,10 +130,10 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
   padding: 18px 20px 20px; box-shadow: var(--shadow);
   display: flex; flex-direction: column;
 }
-.approach h2 { font-size: 18px; margin: 0; display: flex; align-items: center; gap: 10px; letter-spacing: -.01em; }
-.approach p { color: var(--ink-2); margin: 8px 0 16px; font-size: 14.5px; text-wrap: pretty; }
+.approach h2 { font-size: 1.125rem; margin: 0; display: flex; align-items: center; gap: 10px; letter-spacing: -.01em; }
+.approach p { color: var(--ink-2); margin: 8px 0 16px; font-size: 1rem; text-wrap: pretty; }
 .pill {
-  font-size: 11px; font-weight: 750; letter-spacing: .05em; text-transform: uppercase;
+  font-size: .75rem; font-weight: 750; letter-spacing: .05em; text-transform: uppercase;
   padding: 5px 8px; border-radius: 999px; line-height: 1;
 }
 .pill.bad { background: var(--bad-soft); color: var(--bad); }
@@ -155,19 +156,23 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
   transition: opacity .25s ease, transform .25s ease, visibility .25s;
 }
 .colbar.stuck { opacity: 1; visibility: visible; transform: none; }
-.colbar > div { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; }
+.colbar > div { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1rem; }
 
 /* ---------- rows ---------- */
 .row { margin-top: 26px; scroll-margin-top: 64px; } /* clear the sticky column bar */
+.row { --h3: 2rem; --h3-lh: 1.2; --num: 2.25rem; } /* heading size, its line height, its number's circle */
+.row + .row { margin-top: 44px; padding-top: 40px; border-top: 1px solid var(--border); } /* a divider between scenarios */
 .row-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+/* centered on the heading's first line, whatever their sizes (set on .row) */
 .num {
-  width: 28px; height: 28px; border-radius: 50%; flex: none; margin-top: 1px;
-  display: grid; place-items: center; font-weight: 700; font-size: 13px;
+  width: var(--num); height: var(--num); border-radius: 50%; flex: none;
+  margin-top: calc((var(--h3) * var(--h3-lh) - var(--num)) / 2);
+  display: grid; place-items: center; font-weight: 700; font-size: 1rem;
   background: var(--ink); color: var(--bg);
 }
 .row-txt { min-width: 0; }
-.row-txt h3 { font-size: 17px; margin: 0; letter-spacing: -.005em; line-height: 1.35; }
-.row-txt p { margin: 2px 0 0; font-size: 13.5px; color: var(--ink-3); text-wrap: pretty; }
+.row-txt h3 { font-size: var(--h3); margin: 0; letter-spacing: -.02em; line-height: var(--h3-lh); }
+.row-txt p { margin: 2px 0 0; color: var(--ink-3); text-wrap: pretty; } /* body size */
 .row-txt p a {
   color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--line);
   text-underline-offset: 2px; transition: color .2s, text-decoration-color .2s;
@@ -191,13 +196,9 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
 .cell.dim:hover, .row.dim .row-head:hover, .row.dim .row-player:hover { filter: none; }
 
 /* ---------- cell ---------- */
-.cell {
-  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-  padding: 14px; display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow);
-  min-width: 0;
-}
+.cell { display: flex; flex-direction: column; gap: 12px; min-width: 0; } /* no card: its parts carry their own */
 /* per-cell title, shown only when cells stack and the sticky column bar is hidden */
-.cell-tag { display: none; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; }
+.cell-tag { display: none; align-items: center; gap: 8px; font-size: 1rem; font-weight: 700; }
 .cell-body, .lane-body { display: contents; } /* the resettable part; keeps the parent layout */
 
 /* post */
@@ -206,20 +207,24 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
   border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px 8px;
   background: var(--surface);
 }
+/* The post and the network view under it form one block: joined by a single line, rounded only
+   at its outer corners. The negative margin takes back the cell's 12px gap between them. */
+.post:has(+ .net) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.post + .net { margin-top: -12px; border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
 .post-head { display: flex; gap: 10px; align-items: center; }
 .avatar {
   width: 34px; height: 34px; border-radius: 50%; flex: none;
-  display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 12.5px;
+  display: grid; place-items: center; color: #fff; font-weight: 700; font-size: .875rem;
   background: linear-gradient(135deg, #c2410c, #db2777 55%, #7c3aed);
 }
-.name { font-weight: 650; font-size: 14px; line-height: 1.2; }
-.meta { color: var(--ink-3); font-size: 12.5px; line-height: 1.3; }
-.post-text { margin: 9px 0 10px; font-size: 14.5px; text-wrap: pretty; }
+.name { font-weight: 650; font-size: 1rem; line-height: 1.2; }
+.meta { color: var(--ink-3); font-size: .875rem; line-height: 1.3; }
+.post-text { margin: 9px 0 10px; font-size: 1rem; text-wrap: pretty; }
 .actions { position: relative; display: flex; align-items: center; gap: 12px; }
-.count { display: inline-block; color: var(--ink-3); font-size: 13px; font-variant-numeric: tabular-nums; }
+.count { display: inline-block; color: var(--ink-3); font-size: .875rem; font-variant-numeric: tabular-nums; }
 
 .note {
-  min-height: 22px; margin-top: 6px; font-size: 12.5px; color: var(--ink-3);
+  min-height: 1.5em; margin-top: 6px; font-size: 1rem; color: var(--ink-3);
   opacity: 0; transform: translateY(-3px);
   transition: opacity .35s, transform .35s, color .35s;
 }
@@ -235,7 +240,7 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
   display: inline-flex; align-items: center; gap: 7px;
   height: 36px; padding: 0 14px 0 10px; border-radius: 999px;
   border: 1px solid var(--border); background: var(--surface); color: var(--ink-2);
-  font: 600 14px/1 var(--font); cursor: pointer; user-select: none;
+  font: 600 1rem/1 var(--font); cursor: pointer; user-select: none;
   -webkit-tap-highlight-color: transparent;
   transition: background-color .45s ease, border-color .45s ease, color .45s ease;
 }
@@ -277,9 +282,20 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
 .ring { width: 28px; height: 28px; border: 2px solid var(--red); z-index: -1; }
 .spark { width: 5px; height: 5px; background: var(--red); }
 .spark.alt { width: 4px; height: 4px; background: var(--red-2); }
-.zap { /* an electric spark, shooting out from behind a broken chip */
-  position: absolute; left: 50%; top: 50%; z-index: -1; width: 3px; height: 3px; border-radius: 50%; pointer-events: none;
-  background: #ffd84a; box-shadow: 0 0 3px 1px #ff9f1a, 0 0 7px 2px rgb(255 120 0 / .5);
+/* electric sparks from behind a broken chip: arcs, a flash and hot streaks */
+.sfx { position: absolute; z-index: -1; pointer-events: none; }
+.zap { /* a white-hot particle, stretched along its flight path (head on the right) */
+  left: 50%; top: 50%; width: 8px; height: 2px; border-radius: 1px;
+  background: linear-gradient(90deg, rgb(255 110 0 / 0), #ffae2b 55%, #fff4c4);
+  filter: drop-shadow(0 0 2px rgb(255 160 30 / .9));
+}
+.arc { width: 64px; height: 64px; margin: -32px 0 0 -32px; overflow: visible; filter: drop-shadow(0 0 3px var(--arc-glow)); }
+.arc path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.arc .glow { stroke: var(--arc-glow); stroke-width: 3; opacity: .5; }
+.arc .core { stroke: var(--arc-core); stroke-width: 1.1; }
+.flash {
+  width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%;
+  background: radial-gradient(circle, rgb(235 246 255 / .95), rgb(90 165 255 / .45) 40%, transparent 70%);
 }
 
 /* breakable heart ("Whoops" chip): halves pivot on the heart's tip; the crack draws in */
@@ -295,7 +311,10 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
 }
 .like.breakable[data-state="pending"]::before { background: var(--pend-soft); border-color: var(--pend-soft); }
 .like.breakable[data-state="liked"]::before { background: var(--red-soft); border-color: var(--red-soft); }
-.like.breakable > :not(.zap) { position: relative; z-index: 1; }
+.like.breakable > :not(.sfx) { position: relative; z-index: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .like.broken { cursor: pointer; } /* poke it: it sparks and rattles */
+}
 .like .crack {
   fill: none; stroke: var(--ink-2); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
   stroke-dasharray: 1; stroke-dashoffset: 1;
@@ -316,7 +335,7 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
 .toast {
   position: absolute; left: 50%; top: 10px; z-index: 3;
   display: flex; align-items: center; gap: 6px; white-space: nowrap;
-  padding: 7px 11px; border-radius: 9px; font-size: 12.5px; font-weight: 600;
+  padding: 7px 11px; border-radius: 9px; font-size: 1rem; font-weight: 600;
   background: var(--ink); color: var(--surface);
   box-shadow: 0 8px 22px rgb(0 0 0 / .2);
   opacity: 0; transform: translate(-50%, -14px);
@@ -327,18 +346,18 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
 /* leave-page dialog (immediate intent) */
 .dialog {
   position: absolute; left: 50%; top: 10px; z-index: 3; width: min(240px, 88%);
-  padding: 11px 13px; border-radius: 12px; font-size: 12.5px;
+  padding: 11px 13px; border-radius: 12px; font-size: .875rem;
   background: var(--surface); border: 1px solid var(--border);
   box-shadow: 0 12px 32px rgb(0 0 0 / .2);
   opacity: 0; transform: translate(-50%, -8px) scale(.96); pointer-events: none;
   transition: opacity .25s, transform .3s cubic-bezier(.2, .8, .3, 1);
 }
 .dialog.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
-.dialog b { display: block; font-size: 13px; }
+.dialog b { display: block; font-size: 1rem; }
 .dialog p { margin: 2px 0 10px; color: var(--ink-2); }
 .dbtns { display: flex; justify-content: flex-end; gap: 6px; }
 .dbtns span {
-  padding: 5px 10px; border-radius: 7px; font-weight: 600; font-size: 12px;
+  padding: 5px 10px; border-radius: 7px; font-weight: 600; font-size: .875rem;
   background: var(--surface-2); border: 1px solid var(--border);
 }
 .dbtns .leave { background: var(--ink); color: var(--surface); border-color: var(--ink); transition: transform .15s, opacity .15s; }
@@ -352,12 +371,12 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
 }
 .closed.show { opacity: 1; }
 .closed-card {
-  padding: 10px 16px 11px; border-radius: 12px; font-size: 12.5px;
+  padding: 10px 16px 11px; border-radius: 12px; font-size: .875rem;
   background: var(--ink); color: var(--surface); box-shadow: 0 12px 30px rgb(0 0 0 / .25);
   transform: scale(.88); transition: transform .5s cubic-bezier(.34, 1.56, .64, 1);
 }
 .closed.show .closed-card { transform: scale(1); }
-.closed-title { display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; font-size: 13.5px; }
+.closed-title { display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; font-size: 1rem; }
 .closed-title svg { width: 14px; height: 14px; }
 .closed-sub { opacity: .7; margin-top: 3px; }
 .closed-who { display: inline-flex; align-items: center; gap: 6px; font-weight: 650; margin-top: 2px; }
@@ -366,7 +385,7 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
 .net { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px 12px 10px; }
 .net-row { display: grid; grid-template-columns: 52px 1fr 52px; gap: 6px; align-items: start; }
 .node { display: flex; flex-direction: column; align-items: center; gap: 5px; }
-.node-label { font-size: 11px; font-weight: 600; color: var(--ink-3); letter-spacing: .02em; }
+.node-label { font-size: .75rem; font-weight: 600; color: var(--ink-3); letter-spacing: .02em; }
 .node-box {
   position: relative; width: 40px; height: 40px; border-radius: 11px;
   display: grid; place-items: center; color: var(--ink-2);
@@ -381,7 +400,7 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
 }
 .badge {
   position: absolute; top: -6px; right: -6px; width: 17px; height: 17px; border-radius: 50%;
-  display: grid; place-items: center; font-size: 10px; font-weight: 800; line-height: 1;
+  display: grid; place-items: center; font-size: .75rem; font-weight: 800; line-height: 1;
   color: var(--on-accent); background: var(--ink-3);
   transform: scale(0); transition: transform .35s cubic-bezier(.34, 1.56, .64, 1), background-color .3s;
 }
@@ -415,7 +434,7 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
 .packet { position: absolute; top: 50%; left: 0; z-index: 1; transform: translate(-50%, -50%); pointer-events: none; }
 .pk {
   display: block; padding: 4px 7px; border-radius: 6px; white-space: nowrap;
-  font: 600 10.5px/1 var(--mono); color: var(--on-accent); background: var(--info);
+  font: 600 .75rem/1 var(--mono); color: var(--on-accent); background: var(--info);
   box-shadow: 0 2px 8px rgb(0 0 0 / .15); transition: background-color .3s;
 }
 .packet.ok .pk { background: var(--good); }
@@ -426,7 +445,7 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
 
 .net-foot {
   display: flex; align-items: center; gap: 8px; margin-top: 8px; min-height: 18px;
-  font-size: 12.5px; color: var(--ink-2);
+  font-size: .875rem; color: var(--ink-2);
 }
 .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--ink-3); transition: background-color .3s; }
 .net-foot[data-kind="info"] .dot { background: var(--info); }
@@ -434,17 +453,17 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
 .net-foot[data-kind="warn"] .dot { background: var(--warn); }
 .net-foot[data-kind="bad"] .dot { background: var(--bad); }
 .stext { display: inline-block; flex: 1; min-width: 0; line-height: 1.35; }
-.timer { flex: none; font: 500 12px/1 var(--mono); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.timer { flex: none; font: 500 .875rem/1 var(--mono); color: var(--ink-3); font-variant-numeric: tabular-nums; }
 
 /* truth row */
 .truth { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; padding: 0 2px; }
 .tcol { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.tk { font-size: 10.5px; font-weight: 650; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3); }
-.tv { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; white-space: nowrap; }
-.tsym { display: inline-block; width: 16px; text-align: center; font-size: 17px; font-weight: 700; color: var(--ink-3); transition: color .3s; }
+.tk { font-size: .75rem; font-weight: 650; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3); }
+.tv { display: inline-flex; align-items: center; gap: 5px; font-size: .875rem; font-weight: 600; white-space: nowrap; }
+.tsym { display: inline-block; width: 16px; text-align: center; font-size: 1.0625rem; font-weight: 700; color: var(--ink-3); transition: color .3s; }
 .tflag {
   display: inline-block; margin-left: auto; padding: 5px 9px; border-radius: 999px; white-space: nowrap;
-  font-size: 12px; font-weight: 650; background: var(--surface-2); color: var(--ink-2);
+  font-size: .875rem; font-weight: 650; background: var(--surface-2); color: var(--ink-2);
   transition: background-color .35s, color .35s;
 }
 .truth[data-kind="ok"] .tflag { background: var(--good-soft); color: var(--good); }
@@ -459,7 +478,7 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
 /* verdict */
 .verdict {
   margin-top: auto; min-height: 64px; padding: 10px 12px; border-radius: 10px;
-  font-size: 13.5px; line-height: 1.45; color: var(--ink-3); background: var(--surface-2);
+  font-size: 1rem; line-height: 1.45; color: var(--ink-3); background: var(--surface-2);
   transition: background-color .45s, color .45s;
 }
 .vin { display: block; }
@@ -468,17 +487,14 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
 .verdict.bad { background: var(--bad-soft); color: var(--ink); }
 .verdict.bad strong { color: var(--bad); }
 
-/* takeaway: closing card with a faint green tint */
+/* takeaway: no card, set apart by a clear divider above it (firmer than the scenarios' one) */
 .takeaway {
-  margin-top: 56px; padding: 26px 32px 32px; border-radius: 20px;
-  background: linear-gradient(160deg, color-mix(in srgb, var(--good) 8%, var(--surface)), var(--surface) 55%);
-  border: 1px solid var(--border); box-shadow: var(--shadow);
+  margin-top: 72px; padding-top: 64px; border-top: 1px solid var(--line);
   scroll-margin-top: 16px;
 }
 .tk-hero:hover .anchor { opacity: 1; transform: none; }
 .tk-big .anchor { letter-spacing: 0; font-weight: 500; }
 .tk-hero { display: flex; align-items: center; gap: 22px; }
-.takeaway + .takeaway { margin-top: 24px; }
 .tk-icon {
   width: 76px; height: 76px; flex: none; color: var(--red);
   filter: drop-shadow(0 6px 14px color-mix(in srgb, currentColor 28%, transparent));
@@ -489,27 +505,27 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
 .tk-icon[data-icon="queue"] { color: #0d9488; }
 .tk-icon svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .tk-big {
-  margin: 0; font-size: clamp(22px, 3.2vw, 32px); line-height: 1.15; font-weight: 750;
+  margin: 0; font-size: clamp(1.375rem, 3.2vw, 2rem); line-height: 1.15; font-weight: 750;
   letter-spacing: -.02em; text-wrap: balance;
 }
 .tk-big s { color: var(--ink-3); }
-.tk-sub { margin: 10px 0 0; max-width: 620px; font-size: 15.5px; color: var(--ink-2); text-wrap: pretty; }
+.tk-sub { margin: 10px 0 0; max-width: 620px; font-size: 1.0625rem; color: var(--ink-2); text-wrap: pretty; }
 .tk-sub b { color: var(--ink); }
 .tk-sub a { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 2px; }
 .tk-sub a:hover { color: var(--ink); text-decoration-color: var(--ink-3); }
-.tk-close { margin: 22px 0 0; font-size: 15.5px; color: var(--ink-2); text-wrap: pretty; }
+.tk-close { margin: 22px 0 0; font-size: 1.0625rem; color: var(--ink-2); text-wrap: pretty; }
 
 /* research backing a takeaway */
 .tk-research { margin: 18px 0 0; max-width: 680px; }
-.tk-research-title { margin: 0 0 8px; font-size: 12px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.tk-research-title { margin: 0 0 8px; font-size: .75rem; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
 .tk-research ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.tk-research li { position: relative; padding-left: 16px; font-size: 14px; color: var(--ink-2); text-wrap: pretty; }
+.tk-research li { position: relative; padding-left: 16px; font-size: 1rem; color: var(--ink-2); text-wrap: pretty; }
 .tk-research li::before { content: ''; position: absolute; left: 3px; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--warn); }
 #takeaway-1 .tk-research li::before { background: var(--red); } /* match the takeaway's icon */
 #takeaway-3 .tk-research li::before { background: var(--info); }
 #takeaway-4 .tk-research li::before { background: #a259e6; }
 #takeaway-5 .tk-research li::before { background: #0d9488; }
-.tk-research code { padding: 1px 5px; border-radius: 4px; font: 500 12.5px/1.4 var(--mono); background: var(--surface-2); }
+.tk-research code { padding: 1px 5px; border-radius: 4px; font: 500 .875rem/1.4 var(--mono); background: var(--surface-2); }
 /* collapsible resource groups: the title is the toggle */
 .tk-group + .tk-group { margin-top: 6px; }
 .tk-group > summary {
@@ -537,8 +553,8 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
   filter: drop-shadow(0 6px 14px color-mix(in srgb, var(--star) 35%, transparent));
 }
 .cta-icon svg { display: block; width: 100%; height: 100%; }
-.cta-title { margin: 12px 0 0; font-size: clamp(22px, 3vw, 28px); line-height: 1.2; font-weight: 750; letter-spacing: -.02em; }
-.cta-sub { margin: 8px auto 0; max-width: 520px; font-size: 15.5px; color: var(--ink-2); text-wrap: balance; }
+.cta-title { margin: 12px 0 0; font-size: clamp(1.375rem, 3vw, 1.75rem); line-height: 1.2; font-weight: 750; letter-spacing: -.02em; }
+.cta-sub { margin: 8px auto 0; max-width: 520px; font-size: 1.0625rem; color: var(--ink-2); text-wrap: balance; }
 .cta-sub a { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 2px; transition: color .2s, text-decoration-color .2s; }
 .cta-sub a:hover { color: var(--ink); text-decoration-color: var(--ink-3); }
 
@@ -558,21 +574,21 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
   margin: 12px auto 0; max-width: 480px; padding: 14px 16px; text-align: left;
   background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
 }
-.ps-side { margin: 0 0 6px; font-size: 11px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.ps-side { margin: 0 0 6px; font-size: .75rem; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
 .ps-body ul + .ps-side { margin-top: 14px; }
 .ps-body ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
-.ps-body li { position: relative; padding-left: 16px; font-size: 14px; text-wrap: pretty; }
+.ps-body li { position: relative; padding-left: 16px; font-size: 1rem; text-wrap: pretty; }
 .ps-body li::before { content: ''; position: absolute; left: 3px; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--red); }
 .ps-body a { color: var(--ink-3); white-space: nowrap; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 2px; }
 .cta-actions { margin-top: 20px; display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
 .cta-more { margin-top: 40px; }
 .cta-more .cta-actions { margin-top: 14px; }
-.cta-actions .btn { height: 40px; padding: 0 16px; font-size: 14px; }
+.cta-actions .btn { height: 40px; padding: 0 16px; font-size: 1rem; }
 .cta-actions .btn [data-icon] { display: inline-flex; }
 .cta-actions .btn svg { width: 16px; height: 16px; }
 .cta-star [data-icon] { color: var(--star); }
 .cta-count {
-  margin-left: 2px; padding: 3px 7px; border-radius: 999px; font: 600 12px/1 var(--mono);
+  margin-left: 2px; padding: 3px 7px; border-radius: 999px; font: 600 .75rem/1 var(--mono);
   background: color-mix(in srgb, var(--bg) 20%, transparent);
 }
 .cta-count[hidden] { display: none; }
@@ -591,7 +607,7 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
 .site-foot a:hover { color: var(--ink); border-color: var(--ink-3); }
 
 /* stepped player: prev · play/pause · next · step segments · "2/5 · label" · replay */
-.row-player { margin: -2px 0 14px 40px; }
+.row-player { margin: -2px 0 14px calc(var(--num) + 12px); } /* lines up with the heading, past .num */
 .tk-player { margin-top: 20px; }
 .player { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .pbtn {
@@ -607,20 +623,20 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
 .ptoggle:hover { opacity: .85; }
 /* Fixed width that fits the longest label (Resume / Replay), so the bar never shifts;
    icon and label sit centered within it. */
-.ptoggle { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 92px; padding: 0; font: 600 13px/1 var(--font); white-space: nowrap; }
+.ptoggle { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 6.25em; padding: 0; font: 600 1rem/1 var(--font); white-space: nowrap; }
 .psteps { display: flex; gap: 4px; margin: 0 8px; }
 /* a step: its number over its progress line, one borderless button */
 .pstep {
   all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; justify-content: center;
   gap: 4px; width: 38px; height: 32px; border-radius: 4px;
 }
-.pidx { font: 600 11px/1 var(--mono); text-align: center; color: var(--ink-3); transition: color .15s; }
+.pidx { font: 600 .75rem/1 var(--mono); text-align: center; color: var(--ink-3); transition: color .15s; }
 .pstep.done .pidx, .pstep[aria-current] .pidx, .pstep:hover .pidx { color: var(--ink); }
 .pbar { position: relative; overflow: hidden; width: 100%; height: 5px; border-radius: 3px; background: var(--line); transition: background-color .15s; }
 .pstep:hover .pbar { background: color-mix(in srgb, var(--ink) 30%, var(--line)); }
 .pfill { position: absolute; inset: 0; background: var(--ink); transform-origin: left; transform: scaleX(0); }
 .pstep.done .pfill { transform: scaleX(1); }
-.plabel { display: flex; align-items: baseline; gap: 8px; min-width: 0; font-size: 13px; color: var(--ink-2); }
+.plabel { display: flex; align-items: baseline; gap: 8px; min-width: 0; font-size: .875rem; color: var(--ink-2); }
 .ptext { display: inline-block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* the medication story: one phone per approach, animated in lockstep */
@@ -632,13 +648,15 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
 }
 .tk-lane.dim { filter: grayscale(1); } /* see .cell.dim */
 .tk-lane.dim:hover { filter: none; }
-.tk-lane-head { align-self: stretch; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; }
+.tk-lane-head { align-self: stretch; display: flex; align-items: center; gap: 8px; font-size: 1rem; font-weight: 700; }
 .phone-cap, .rt-cap, .kb-cap, .sy-cap {
   margin: 0; min-height: 2.9em; max-width: 300px; text-align: center;
-  font-size: 14px; line-height: 1.45; color: var(--ink-2); text-wrap: balance;
+  font-size: 1rem; line-height: 1.45; color: var(--ink-2); text-wrap: balance;
 }
+/* a pill on one line; when a long result wraps on narrow screens, a rounded box, centered */
 .tk-out {
-  padding: 6px 11px; border-radius: 999px; font-size: 13px; font-weight: 700;
+  padding: 6px 12px; border-radius: 1.1em; font-size: 1rem; font-weight: 700;
+  text-align: center; text-wrap: balance;
   opacity: 0; transform: translateY(6px) scale(.96); transition: opacity .4s ease, transform .4s ease;
 }
 .tk-out.show { opacity: 1; transform: none; }
@@ -771,18 +789,18 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
 .ck-lane { align-items: stretch; }
 .watch {
   align-self: center; display: flex; align-items: center; gap: 10px; padding: 6px 0 2px;
-  font: 650 34px/1 var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -.02em;
+  font: 650 2.125rem/1 var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -.02em;
 }
 .watch svg { width: 24px; height: 24px; color: var(--ink-3); }
 .ck-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .ck-step {
-  display: grid; grid-template-columns: 48px 1fr; gap: 10px; align-items: baseline;
-  font-size: 14px; line-height: 1.45; color: var(--ink-2);
+  display: grid; grid-template-columns: 3.75rem 1fr; gap: 10px; align-items: baseline; /* fits "+0.5 s" */
+  font-size: 1rem; line-height: 1.45; color: var(--ink-2);
   opacity: 0; transform: translateY(6px); transition: opacity .35s ease, transform .35s ease;
 }
 .ck-step.show { opacity: 1; transform: none; }
 .ck-step b { color: var(--ink); font-weight: 650; }
-.ck-t { font: 600 12px/1.45 var(--mono); text-align: right; color: var(--ink-3); }
+.ck-t { font: 600 .875rem/1.45 var(--mono); text-align: right; white-space: nowrap; color: var(--ink-3); }
 .ck-step.waste .ck-t { color: var(--warn); }
 .ck-step.ok .ck-t { color: var(--good); }
 .ck-step.wait .ck-t { color: var(--info); }
@@ -793,14 +811,14 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
 .rt-lane .tk-out { margin-top: auto; align-self: center; }
 .rt-cap, .kb-cap { align-self: center; }
 .rt-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.rt-watch { font: 650 28px/1 var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
-.rt-watch small { margin-left: 3px; font-size: 14px; color: var(--ink-3); letter-spacing: 0; }
+.rt-watch { font: 650 1.75rem/1 var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.rt-watch small { margin-left: 3px; font-size: .875rem; color: var(--ink-3); letter-spacing: 0; }
 .rt-net { background: var(--surface); }
 .rt-net .net-row.near { grid-template-columns: 52px 40px 52px 1fr; } /* the server sits next to you */
 .packet.dot .pk { width: 10px; height: 10px; padding: 0; border-radius: 50%; }
-.rt-meta { margin-top: 8px; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
+.rt-meta { margin-top: 8px; font-size: .875rem; line-height: 1.5; color: var(--ink-2); }
 .rt-meta b { color: var(--ink); font-weight: 650; }
-.rt-try { margin-top: 6px; min-height: 1.5em; font-size: 12.5px; line-height: 1.5; font-weight: 600; color: var(--info); } /* its line is reserved, so it appearing never shifts the layout */
+.rt-try { margin-top: 6px; min-height: 1.5em; font-size: .875rem; line-height: 1.5; font-weight: 600; color: var(--info); } /* its line is reserved, so it appearing never shifts the layout */
 .rt-lane[data-mode="optimistic"] .rt-try { color: var(--bad); }
 
 /* takeaway 4: moving a Kanban card from Backlog to In Progress, and the move failing */
@@ -969,6 +987,7 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
 @media (max-width: 760px) {
   .wrap { padding: 32px 16px 56px; }
   .cols, .pair { grid-template-columns: 1fr; gap: 14px; }
+  .pair { gap: 32px; } /* without cards, the stacked sides need the room to read as two */
   .colbar { display: none; }
   .cell-tag { display: flex; }
   .tk-lane-head, .cell-tag { flex-wrap: wrap; row-gap: 6px; } /* long titles push them to a new line */
@@ -978,10 +997,9 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
     position: sticky; top: 0; z-index: 10;
     transition: background-color .2s, box-shadow .2s, filter .45s ease;
   }
-  /* Edge to edge across the screen: out through the page's 16px gutter, and in a takeaway
-     through its card too (1px border + 20px padding). */
+  /* Edge to edge across the screen: out through the page's 16px gutter. */
   .row-player { margin: -2px -16px 14px; padding: 6px 16px; }
-  .tk-player { margin: 20px -37px 0; padding: 6px 37px; }
+  .tk-player { margin: 20px -16px 0; padding: 6px 16px; }
   .row-player.stuck, .tk-player.stuck {
     background: color-mix(in srgb, var(--surface) 92%, transparent);
     -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
@@ -994,7 +1012,8 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
   .player .pstep { flex: 1; width: auto; min-width: 24px; }
   .player .plabel { order: 2; flex: 1 0 100%; justify-content: center; } /* the step's name, on its own line under the bars */
   .row { margin-top: 34px; scroll-margin-top: 16px; }
-  .takeaway { margin-top: 44px; padding: 22px 20px 24px; }
+  .row + .row { margin-top: 40px; padding-top: 36px; }
+  .takeaway { margin-top: 56px; padding-top: 48px; }
   .tk-hero { align-items: flex-start; gap: 14px; }
   .tk-icon { width: 52px; height: 52px; margin-top: 2px; }
   .tk-lanes { grid-template-columns: 1fr; }
@@ -1008,9 +1027,8 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
 @media (pointer: coarse) {
   .pbtn { width: 44px; height: 44px; border-radius: 10px; }
   .pbtn svg { width: 18px; height: 18px; }
-  .ptoggle { width: 108px; font-size: 14px; }
+  .ptoggle { width: 6.75em; }
   .pstep { height: 4rem; gap: 7px; }
-  .pidx { font-size: 12px; }
   .player { row-gap: 0; }
 }
 @media (pointer: coarse) and (min-width: 761px) { .pstep { width: 44px; } } /* narrower, they share the bar's width */
@@ -1464,10 +1482,22 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
     { transform: 'rotate(22deg)' },
   ];
 
+  // A broken chip rattling on its screw when poked; added on top of where it hangs.
+  const RATTLE = [
+    { transform: 'rotate(0deg)' },
+    { transform: 'rotate(9deg)', offset: .14 },
+    { transform: 'rotate(-7deg)', offset: .3 },
+    { transform: 'rotate(5deg)', offset: .48 },
+    { transform: 'rotate(-3deg)', offset: .66 },
+    { transform: 'rotate(1.5deg)', offset: .84 },
+    { transform: 'rotate(0deg)' },
+  ];
+
   // Draw the crack, tilt the heart's halves apart while the chip shakes, then let the chip fall.
   // Sparks fly from the crack as it splits, and keep crackling now and then afterwards
-  // (for at most `crackleMs`).
+  // (for at most `crackleMs`). From then on, clicking it shorts it out hard (see .broken).
   function breakChip(chip, crackleMs = Infinity) {
+    chip.classList.add('broken');
     chip.querySelectorAll('.crack').forEach((c) =>
       c.animate([{ strokeDashoffset: '1' }, { strokeDashoffset: '0' }], { duration: 260, easing: 'ease-in', fill: 'forwards' }));
     const split = { duration: 650, delay: 240, easing: 'cubic-bezier(.3, 1.5, .5, 1)', fill: 'forwards' };
@@ -1481,34 +1511,109 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
 
   const REDUCED_MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // `n` electric sparks from behind `chip`: each starts at a random spot under the pill,
-  // flies up and out past its edge, then falls and fades. `power` < 1 makes a weaker spray.
+  // An electric short from behind `chip`: blue-white arcs flicker at its edges, a flash pops
+  // (full bursts only), and `n` hot particles streak out. `power` < 1 makes a weaker burst,
+  // > 1 a harder one: more, longer and quicker arcs, and sparks that fly farther.
   function sparks(chip, n, power = 1) {
-    for (let i = 0; i < n; i++) {
-      const z = document.createElement('span');
-      z.className = 'zap';
-      z.style.left = `${15 + Math.random() * 70}%`;
-      chip.appendChild(z);
-      const a = -Math.PI / 2 + (Math.random() - .5) * Math.PI * 1.7; // mostly upward
-      const v = (26 + Math.random() * 34) * power; // how far it flies; enough to clear the pill
-      const g = 30 + Math.random() * 30;           // how far gravity pulls it down
-      const frames = [0, .2, .4, .6, .8, 1].map((t) => ({
-        transform: `translate(-50%, -50%) translate(${(Math.cos(a) * v * t).toFixed(1)}px, ${(Math.sin(a) * v * t + g * t * t).toFixed(1)}px) scale(${(1 - .6 * t).toFixed(2)})`,
-        opacity: t < .6 ? 1 : (1 - t) / .4,
-      }));
-      z.animate(frames, { duration: 450 + Math.random() * 450, easing: 'cubic-bezier(.25,.6,.45,1)', fill: 'forwards' })
-        .onfinish = () => z.remove();
+    const arcs = power < 1 ? 1 + (Math.random() < .35) : Math.round(3 * power);
+    for (let i = 0, at = 0; i < arcs; i++, at += (60 + Math.random() * 90) / power) setTimeout(() => sparkArc(chip, power), at);
+    if (power >= 1) sparkFlash(chip);
+    for (let i = 0; i < n; i++) sparkStreak(chip, power);
+  }
+
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  // An effect element behind the chip's pill (see .sfx).
+  const sfx = (chip, tag, cls) => {
+    const el = tag === 'svg' ? document.createElementNS(SVG_NS, 'svg') : document.createElement(tag);
+    el.setAttribute('class', `sfx ${cls}`);
+    chip.appendChild(el);
+    return el;
+  };
+
+  // A jagged line of `segs` steps from (x, y) along angle `a`, each point knocked sideways.
+  function jagged(x, y, a, len, segs) {
+    const nx = -Math.sin(a), ny = Math.cos(a); // sideways
+    const pts = [[x, y]];
+    for (let i = 1; i <= segs; i++) {
+      const d = (len * i) / segs, off = (Math.random() - .5) * len * .4;
+      pts.push([x + Math.cos(a) * d + nx * off, y + Math.sin(a) * d + ny * off]);
     }
+    return { pts, d: 'M' + pts.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' L') };
+  }
+
+  // A bolt from a random spot on the pill's top or bottom edge, outward, sometimes forked.
+  // It flickers, jumps to a new shape once, and is gone in under 0.2 s.
+  function sparkArc(chip, power = 1) {
+    if (!chip.isConnected) return;
+    const up = Math.random() < .6;
+    const svg = sfx(chip, 'svg', 'arc');
+    svg.setAttribute('viewBox', '-32 -32 64 64');
+    svg.style.left = `${chip.offsetWidth * (.1 + Math.random() * .8)}px`;
+    svg.style.top = `${up ? 3 : chip.offsetHeight - 3}px`;
+    const a = (up ? -Math.PI / 2 : Math.PI / 2) + (Math.random() - .5) * 1.6;
+    const len = (12 + Math.random() * 12) * Math.min(Math.max(power, 1), 1.3);
+    const draw = () => {
+      const main = jagged(0, 0, a, len, 5);
+      let d = main.d;
+      if (Math.random() < .45) { // a fork off the middle
+        const [fx, fy] = main.pts[2 + Math.floor(Math.random() * 2)];
+        d += ' ' + jagged(fx, fy, a + (Math.random() < .5 ? -1 : 1) * (.5 + Math.random() * .5), len * .45, 3).d;
+      }
+      svg.innerHTML = `<path class="glow" d="${d}"/><path class="core" d="${d}"/>`;
+    };
+    draw();
+    const dur = 120 + Math.random() * 80, cut = 'steps(1, end)'; // flicker, don't fade
+    svg.animate([
+      { opacity: 1, easing: cut }, { opacity: .25, offset: .25, easing: cut }, { opacity: 1, offset: .4, easing: cut },
+      { opacity: .5, offset: .75, easing: cut }, { opacity: 0 },
+    ], { duration: dur, fill: 'forwards' }).onfinish = () => svg.remove();
+    setTimeout(draw, dur * .4);
+  }
+
+  // A blue-white pop of light from behind the pill.
+  function sparkFlash(chip) {
+    const f = sfx(chip, 'span', 'flash');
+    f.style.left = `${chip.offsetWidth * (.2 + Math.random() * .6)}px`;
+    f.style.top = `${chip.offsetHeight / 2}px`;
+    f.animate([{ opacity: 1, transform: 'scale(.4)' }, { opacity: 0, transform: 'scale(1.6)' }],
+      { duration: 220, easing: 'ease-out', fill: 'forwards' }).onfinish = () => f.remove();
+  }
+
+  // A hot particle from a random spot under the pill: it shoots up and out past the edge, then
+  // falls and fades, stretched and turned along its velocity like a streak.
+  function sparkStreak(chip, power) {
+    const z = sfx(chip, 'span', 'zap');
+    z.style.left = `${15 + Math.random() * 70}%`;
+    const a = -Math.PI / 2 + (Math.random() - .5) * Math.PI * 1.7; // mostly upward
+    const v = (30 + Math.random() * 40) * power; // how far it flies; enough to clear the pill
+    const g = 35 + Math.random() * 35;           // how far gravity pulls it down
+    const vx = Math.cos(a) * v;
+    let prev;
+    const frames = [0, .15, .3, .45, .6, .75, .9, 1].map((t) => {
+      const vy = Math.sin(a) * v + 2 * g * t;
+      let deg = Math.atan2(vy, vx) * 180 / Math.PI;
+      if (prev !== undefined) deg += Math.round((prev - deg) / 360) * 360; // turn the short way
+      prev = deg;
+      const stretch = Math.min(2.4, Math.max(.6, Math.hypot(vx, vy) / 32)) * (1 - .45 * t);
+      const x = vx * t, y = Math.sin(a) * v * t + g * t * t;
+      return {
+        transform: `translate(-50%, -50%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${deg.toFixed(1)}deg) scaleX(${stretch.toFixed(2)})`,
+        opacity: t < .55 ? 1 : (1 - t) / .45,
+      };
+    });
+    z.animate(frames, { duration: 380 + Math.random() * 420, easing: 'cubic-bezier(.2,.6,.4,1)', fill: 'forwards' })
+      .onfinish = () => z.remove();
   }
 
   // The odd crackle from a broken chip, until it's replaced (a replay rebuilds it) or `ms` runs
-  // out. Quiet while its section isn't playing (.at-rest, WCAG 2.2.2).
+  // out. Quiet while its section isn't playing (.at-rest, WCAG 2.2.2) or it's off screen.
   function crackle(chip, ms = Infinity) {
     if (REDUCED_MOTION) return;
     const end = performance.now() + ms;
+    const onScreen = () => { const r = chip.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
     const tick = () => {
       if (!chip.isConnected || performance.now() > end) return;
-      if (!document.hidden && !chip.closest('.at-rest')) sparks(chip, 2 + Math.floor(Math.random() * 5), .75);
+      if (!document.hidden && !chip.closest('.at-rest') && onScreen()) sparks(chip, 2 + Math.floor(Math.random() * 5), .75);
       setTimeout(tick, 1000 + Math.random() * 2500);
     };
     setTimeout(tick, 1600 + Math.random() * 1200);
@@ -1568,6 +1673,7 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
       sub: 'The request arrives, but the server returns a 500 error. (Disk full, SRE is sleeping, sorry 🤷‍♂️)' },
   ];
 
+  const VERDICT_WAIT = 'The result appears when the request finishes.'; // until a cell's result is in
   const VERDICT = {
     success: {
       optimistic: ['good', 'It worked this time.', `The server confirmed the like, but the UI showed “Liked” ${sec(T.req + T.proc)} before it was saved.`],
@@ -1760,7 +1866,7 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
         <div class="tcol"><span class="tk">Server state</span><span class="tv" data-k="srv"></span></div>
         <span class="tflag"></span>
       </div>
-      <div class="verdict"><span class="vin">The result appears when the request finishes.</span></div>`;
+      <div class="verdict"><span class="vin">${VERDICT_WAIT}</span></div>`;
   }
   const DIALOG = `<div class="dialog" aria-hidden="true"><b>Leave this page?</b><p>Your like hasn’t been saved yet.</p><div class="dbtns"><span>Stay</span><span class="leave">Leave</span></div></div>`;
 
@@ -1780,6 +1886,7 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
       this.el.innerHTML = `<div class="cell-tag">${sideTitle(mode)}</div><div class="cell-body"></div>`;
       this.body = this.el.querySelector('.cell-body');
       this.reset();
+      addEventListener('resize', () => this.fitVerdict());
     }
     get intent() { return this.mode === 'intent'; }
 
@@ -1799,6 +1906,7 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
       this.pound = null; this.req = null; this.wobble = null;
       this.btn.addEventListener('click', () => this.row.player.replay());
       this.renderTruth({}, false);
+      this.fitVerdict();
     }
     // --- like button ---
     setLike(state) {
@@ -2041,10 +2149,27 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
       swap(this.truthEl.querySelector('.tflag'), r.text, false, animate);
     }
 
-    verdict() {
+    verdictHTML() {
       const [kind, title, body] = VERDICT[this.row.sc.id][this.mode];
-      this.verdictEl.classList.add(kind);
-      swap(this.vin, `<strong>${kind === 'good' ? '✓' : '✗'} ${title}</strong> ${body}`, true);
+      return `<strong>${kind === 'good' ? '✓' : '✗'} ${title}</strong> ${body}`;
+    }
+    verdict() {
+      this.verdictEl.classList.add(VERDICT[this.row.sc.id][this.mode][0]);
+      swap(this.vin, this.verdictHTML(), true);
+    }
+    // Reserve room for the longer of this cell's two verdicts (the wait, then the result), so
+    // the row keeps its height when the result arrives. Needs the cell to be on the page.
+    fitVerdict() {
+      if (!this.el.isConnected) return;
+      const shown = this.vin.innerHTML;
+      this.verdictEl.style.minHeight = '';
+      let tallest = 0;
+      for (const html of [VERDICT_WAIT, this.verdictHTML()]) {
+        this.vin.innerHTML = html;
+        tallest = Math.max(tallest, this.verdictEl.offsetHeight);
+      }
+      this.vin.innerHTML = shown;
+      this.verdictEl.style.minHeight = `${tallest}px`;
     }
   }
 
@@ -2139,9 +2264,26 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
         <div class="hbar"></div>
         <span class="touch"></span><span class="hand">${ICON.hand}</span>
       </div></div>
-      <p class="phone-cap">8:00 AM. You take your pill and tap Track Pill.</p>
+      <p class="phone-cap">${PHONE_CAPS.start}</p>
       <span class="tk-out ${opt ? 'bad' : 'good'}">${opt ? '✗ Double dose' : '✓ Taken once'}</span>`;
   }
+
+  // Every caption a phone can show; PhoneLane.fit() reserves room for the tallest.
+  const PHONE_CAPS = {
+    start: '8:00 AM. You take your pill and tap Track Pill.',
+    evening: (mins) => `${clockText(mins).join(' ')}. You open the app again.`,
+    latest: 19 * 60 + 45 + 89, // phoneCtx's latest evening, the longest time to show
+    optimistic: {
+      tapped: 'It says Pill Taken right away, so you close the app.',
+      closed: 'Closing the app cut off the save. Nothing was stored.',
+      reopened: 'It says you haven’t taken it. You can’t remember, so you take another.',
+    },
+    intent: {
+      tapped: 'It shows Tracking…, so you wait a moment.',
+      closed: 'The server confirms it. Now you close the app.',
+      reopened: 'It says you took it at 8:00 AM.',
+    },
+  };
 
   // Both phones tell the same morning → evening story; only the app's behavior differs.
   const PHONE_STEPS = [
@@ -2152,12 +2294,11 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
         if (l.intent) {
           l.setTrack('pending');
           l.status('Saving…');
-          l.caption('It shows Tracking…, so you wait a moment.');
         } else {
           l.setTrack('done');
           l.status('Taken at 8:00 AM');
-          l.caption('It says Pill Taken right away, so you close the app.');
         }
+        l.say('tapped');
       });
     } },
     { label: 'Close the app', ms: 2400, run(l, at) {
@@ -2165,14 +2306,14 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
         at(900, () => {
           l.setTrack('done');
           l.status('Taken at 8:00 AM');
-          l.caption('The server confirms it. Now you close the app.');
+          l.say('closed');
         });
         at(1800, () => { l.toggleApp(false); l.setClock(MORNING + 1); });
       } else {
         at(400, () => {
           l.toggleApp(false);
           l.setClock(MORNING + 1);
-          l.caption('Closing the app cut off the save. Nothing was stored.');
+          l.say('closed');
         });
       }
     } },
@@ -2185,16 +2326,14 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
           l.status('Not taken yet today', false);
         }
       });
-      at(SKIP_MS, () => l.caption(`${clockText(ctx.evening).join(' ')}. You open the app again.`));
+      at(SKIP_MS, () => l.caption(PHONE_CAPS.evening(ctx.evening)));
     } },
     { label: 'Open the app again', ms: 1300, run(l, at) {
       at(0, () => l.reach(l.homeIcon));
       at(450, () => {
         l.tap(l.homeIcon);
         l.toggleApp(true);
-        l.caption(l.intent
-          ? 'It says you took it at 8:00 AM.'
-          : 'It says you haven’t taken it. You can’t remember, so you take another.');
+        l.say('reopened');
       });
     } },
     { label: 'Result', ms: 900, run(l, at) { at(0, () => l.finish()); } },
@@ -2207,8 +2346,16 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
       el.innerHTML = laneShell(this.mode);
       this.body = el.querySelector('.lane-body');
       this.reset();
+      addEventListener('resize', () => this.fit());
     }
     get intent() { return this.mode === 'intent'; }
+
+    // Keep the caption at its tallest, so the lane never changes height. Needs the page.
+    fit() {
+      if (!this.el.isConnected) return;
+      fitTallest(this.capEl, this.capEl,
+        [PHONE_CAPS.start, PHONE_CAPS.evening(PHONE_CAPS.latest), ...Object.values(PHONE_CAPS[this.mode])]);
+    }
 
     reset() {
       cancelAnimationFrame(this.raf);
@@ -2219,6 +2366,7 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
       this.homeTime = q('.home-time'); this.homeIcon = q('.home-apps .me');
       this.finger = { root: this.screen, hand: q('.hand'), dot: q('.touch') };
       this.capEl = q('.phone-cap'); this.outEl = q('.tk-out');
+      this.fit();
     }
     setTrack(state, animate = true) {
       this.app.dataset.state = state;
@@ -2227,6 +2375,7 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
     }
     status(text, animate = true) { swap(this.statusEl, text, false, animate); }
     caption(text) { swap(this.capEl, text); }
+    say(key) { this.caption(PHONE_CAPS[this.mode][key]); }
 
     reach(target) { reachFor(this.finger, ...centerOf(target)); }
     tap(target) { tapWith(this.finger, target); }
@@ -2382,7 +2531,7 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
         <div class="rt-meta">Server in <b>${r.city}</b>, ${r.km} km away<br>Network <b>${r.net} ms</b> + ${r.speed} backend <b>${r.backend} ms</b></div>
         <div class="rt-try" aria-live="polite"></div>
       </div>
-      <p class="rt-cap">You tap Like.</p>
+      <p class="rt-cap">${RT_TEXT.start}</p>
       <span class="tk-out ${r.out[0]}">${r.out[1]}</span>`;
   }
 
@@ -2399,6 +2548,25 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
     return start + (l.r.net + l.r.backend) * RT_SCALE;
   }
 
+  // Every caption and retry line a route lane can show, built from its route `r`;
+  // RouteLane.fit() reserves room for the tallest of each.
+  const RT_TEXT = {
+    start: 'You tap Like.',
+    retrying: 'Even when things go wrong automatic retries with backoff will likely fix it.',
+    liked: (r) => `It shows “Liked” at once. The request still has ${r.km} km to go.`,
+    backend: (r) => (r.fails
+      ? `A ${r.speed} backend works on it for ${r.backend} ms, then fails.`
+      : `A ${r.speed} backend takes ${r.backend} ms to save it.`),
+    done: (r) => (r.fails
+      ? `After ${r.net + r.backend} ms, an error. The like is retracted: it was never saved.`
+      : `Confirmed after ${r.net + r.backend} ms. Until then, “Liked” was a guess.`),
+    failed: (n, wait) => `Attempt ${n} failed. Retrying in ${wait} ms…`,
+    succeeded: 'Attempt 3 succeeded.',
+    lying: 'Lying…',
+    stillLying: 'Still lying…',
+    exposed: 'Rolled back and exposed the lie.',
+  };
+
   const ROUTE_STEPS = [
     { label: 'Tap Like', ms: 700, run(l, at) {
       const one = l.r.net / 2; // one way
@@ -2411,11 +2579,11 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
         const end1 = attempt(l, at, 150, false);
         at(end1, () => {
           l.setChip('pending');
-          l.caption('Even when things go wrong automatic retries with backoff will likely fix it.');
-          l.tryLine(`Attempt 1 failed. Retrying in ${wait1} ms…`);
+          l.caption(RT_TEXT.retrying);
+          l.tryLine(RT_TEXT.failed(1, wait1));
         });
         const end2 = attempt(l, at, end1 + wait1 * RT_SCALE, false);
-        at(end2, () => l.tryLine(`Attempt 2 failed. Retrying in ${wait2} ms…`));
+        at(end2, () => l.tryLine(RT_TEXT.failed(2, wait2)));
         return;
       }
       at(150, () => {
@@ -2423,8 +2591,8 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
         l.travel('out', one);
         l.setChip('liked');
         l.watchTo(0, one);
-        l.caption(`It shows “Liked” at once. The request still has ${l.r.km} km to go.`);
-        l.tryLine('Lying…');
+        l.caption(RT_TEXT.liked(l.r));
+        l.tryLine(RT_TEXT.lying);
       });
       at(150 + one * RT_SCALE, () => l.server('busy'));
     } },
@@ -2435,16 +2603,14 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
         const [wait1, wait2] = l.r.backoff;
         at(0, () => l.watchTo(2 * rt + wait1, 3 * rt + wait1 + wait2));
         const end3 = attempt(l, at, wait2 * RT_SCALE, true);
-        at(end3, () => { l.setChip('liked'); l.tryLine('Attempt 3 succeeded.'); });
+        at(end3, () => { l.setChip('liked'); l.tryLine(RT_TEXT.succeeded); });
         return;
       }
       const one = l.r.net / 2;
       at(0, () => {
         l.watchTo(one, one + l.r.backend);
-        l.tryLine('Still lying…');
-        l.caption(l.r.fails
-          ? `A ${l.r.speed} backend works on it for ${l.r.backend} ms, then fails.`
-          : `A ${l.r.speed} backend takes ${l.r.backend} ms to save it.`);
+        l.tryLine(RT_TEXT.stillLying);
+        l.caption(RT_TEXT.backend(l.r));
       });
       at(l.r.backend * RT_SCALE, () => l.server(l.r.fails ? 'err' : 'ok'));
     } },
@@ -2456,12 +2622,10 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
         l.watchTo(one + l.r.backend, l.r.net + l.r.backend);
       });
       at(one * RT_SCALE, () => {
+        l.caption(RT_TEXT.done(l.r));
         if (l.r.fails) {
           l.setChip('idle');
-          l.caption(`After ${l.r.net + l.r.backend} ms, an error. The like is retracted: it was never saved.`);
-          l.tryLine('Rolled back and exposed the lie.');
-        } else {
-          l.caption(`Confirmed after ${l.r.net + l.r.backend} ms. Until then, “Liked” was a guess.`);
+          l.tryLine(RT_TEXT.exposed);
         }
       });
     } },
@@ -2476,8 +2640,22 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
       el.innerHTML = laneShell(this.mode, this.r.title);
       this.body = el.querySelector('.lane-body');
       this.reset();
+      addEventListener('resize', () => this.fit());
     }
     get intent() { return this.mode === 'intent'; }
+
+    // Keep the caption and retry line at their tallest, so the lane never changes height.
+    fit() {
+      if (!this.el.isConnected) return;
+      const r = this.r;
+      const T = RT_TEXT;
+      fitTallest(this.cap, this.cap, this.intent
+        ? [T.start, T.retrying]
+        : [T.start, T.liked(r), T.backend(r), T.done(r)]);
+      fitTallest(this.tryEl, this.tryEl, this.intent
+        ? [T.failed(1, r.backoff[0]), T.failed(2, r.backoff[1]), T.succeeded]
+        : [T.lying, T.stillLying, T.exposed]);
+    }
 
     reset() {
       cancelAnimationFrame(this.raf);
@@ -2490,6 +2668,7 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
         this.chip.classList.add('breakable');
         this.heart.innerHTML = crackableHeart(`rt-${this.mode}`);
       }
+      this.fit();
     }
     press() {
       this.chip.animate([{ transform: 'scale(1)' }, { transform: 'scale(.93)', offset: .35 }, { transform: 'scale(1)' }],
@@ -3213,19 +3392,28 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
     const io = new IntersectionObserver((entries) => {
       if (!entries.some((e) => e.isIntersecting)) return;
       io.disconnect();
-      // No controls up here, so its sparks (each under 1 s) stop within 5 s (WCAG 2.2.2).
-      const go = () => setTimeout(() => breakChip(whoops, 4000), 1000);
+      // It keeps crackling now and then for good (while on screen; never with reduced motion).
+      const go = () => setTimeout(() => breakChip(whoops), 1000);
       if (document.hidden) document.addEventListener('visibilitychange', go, { once: true });
       else go();
     }, { threshold: 1 });
     io.observe(whoops);
   }
 
+  // Poking any broken chip shorts it out hard and rattles it on its screw.
+  document.addEventListener('click', (e) => {
+    const chip = e.target.closest('.like.broken');
+    if (!chip || REDUCED_MOTION) return;
+    sparks(chip, 45, 1.5);
+    chip.animate(RATTLE, { duration: 650, easing: 'ease-out', composite: 'add' });
+  });
+
   const players = []; // one per section: each scenario row and each takeaway
   const rowsEl = document.getElementById('rows');
   for (const [i, sc] of SCENARIOS.entries()) {
     const r = new Row(sc, i);
     rowsEl.appendChild(r.el);
+    r.cells.forEach((c) => c.fitVerdict()); // now that they can be measured
     players.push(r.player);
   }
 
