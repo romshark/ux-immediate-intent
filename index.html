@@ -47,6 +47,9 @@
   --info: #3563d0;
   --info-soft: #e7edfb;
   --arc-core: #2f74ff; --arc-glow: #a9cfff; /* electric arcs from the broken chip */
+  /* the casing behind a breakable chip (.like-mount) */
+  --casing: #c9c7ce; --rib: rgb(0 0 0 / .06); --boss: #e4e3e7; --boss-rim: #a3a1a9; --hole: #2a292f;
+  --pinhole: #87858d; --grime: rgb(92 68 38 / .6);
 
   --shadow: 0 1px 2px rgb(20 20 30 / .04), 0 6px 20px rgb(20 20 30 / .05);
   --star: #f2b200;
@@ -61,6 +64,8 @@
     --bad: #ff6b6b; --bad-soft: #3a1d1d;
     --warn: #f0b04a; --warn-soft: #382c14;
     --info: #7ea3ff; --info-soft: #1b2440; --arc-core: #f3faff; --arc-glow: #3d8bff;
+    --casing: #0f0f12; --rib: rgb(255 255 255 / .035); --boss: #2e2e35; --boss-rim: #4a4a53; --hole: #000;
+    --pinhole: #5c5c66; --grime: rgb(222 210 186 / .22);
     --shadow: none;
   }
 }
@@ -73,6 +78,8 @@
   --bad: #ff6b6b; --bad-soft: #3a1d1d;
   --warn: #f0b04a; --warn-soft: #382c14;
   --info: #7ea3ff; --info-soft: #1b2440; --arc-core: #f3faff; --arc-glow: #3d8bff;
+  --casing: #0f0f12; --rib: rgb(255 255 255 / .035); --boss: #2e2e35; --boss-rim: #4a4a53; --hole: #000;
+  --pinhole: #5c5c66; --grime: rgb(222 210 186 / .22);
   --shadow: none;
 }
 
@@ -314,6 +321,35 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
 .like.breakable[data-state="pending"]::before { background: var(--pend-soft); border-color: var(--pend-soft); }
 .like.breakable[data-state="liked"]::before { background: var(--red-soft); border-color: var(--red-soft); }
 .like.breakable > :not(.sfx) { position: relative; z-index: 1; }
+/* The casing a breakable chip is screwed into, bared when it falls: a recess with molded ribs,
+   a screw boss on the left (the chip hangs from its screw) and two bare mounting holes on the
+   right, where it came loose. The mount stays put while the chip shakes and swings. */
+.like-mount { position: relative; isolation: isolate; display: inline-flex; flex: none; }
+.like-mount::before, .like-mount::after {
+  content: ''; position: absolute; inset: 0; border-radius: 999px; visibility: hidden;
+}
+.like-mount::before {
+  --screw: var(--hole) 0 2.2px, var(--boss-rim) 2.7px 3.2px, var(--boss) 3.7px 5.3px, var(--boss-rim) 5.8px 6.3px, transparent 6.8px;
+  z-index: -2;
+  background:
+    radial-gradient(circle at 12px 50%, var(--screw)),
+    /* the right end's two bare mounting holes, one above the other */
+    radial-gradient(circle at calc(100% - 12px) calc(50% - 5px), var(--pinhole) 0 2px, transparent 2.5px),
+    radial-gradient(circle at calc(100% - 12px) calc(50% + 5px), var(--pinhole) 0 2px, transparent 2.5px),
+    repeating-linear-gradient(90deg, transparent 0 8px, var(--rib) 8px 9px),
+    var(--casing);
+  box-shadow: inset 0 3px 6px rgb(0 0 0 / .38), inset 0 0 0 1px rgb(0 0 0 / .2);
+}
+/* over it, the grime of years: dirt along the rim and the floor, streaks running down from the
+   rim (stretched to the recess), and rust running down from the mounting holes (pinned to the
+   right end, 24 × 36 px) */
+.like-mount::after {
+  z-index: -1; background: var(--grime);
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 36'%3E%3Cdefs%3E%3ClinearGradient id='f' x2='0' y2='1'%3E%3Cstop stop-color='%23000'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='u' x2='0' y2='1'%3E%3Cstop stop-color='%23000' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23000'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M9.2 14L9.1 17.7L9.2 21.3L9.1 25L9.4 28.7L9.5 32.3L9.6 36L12 38.2L14.4 36L14.6 32.3L14.8 28.7L14.7 25L14.8 21.3L14.7 17.7L14.8 14Z' fill='url(%23f)' opacity='0.25'/%3E%3Cpath d='M10.7 14.5L10.8 16L10.7 17.5L10.8 19L11.1 20.5L11.2 22L11 23.5L11.9 24.5L12.7 23.5L13.1 22L13.2 20.5L13.1 19L13.1 17.5L13.3 16L13.3 14.5Z' fill='url(%23f)' opacity='0.55'/%3E%3Cpath d='M10.6 24.5L10.9 26.5L10.8 28.5L10.9 30.5L10.8 32.5L11.1 34.5L11.2 36.5L12.2 37.6L13.2 36.5L13.3 34.5L13.2 32.5L13.4 30.5L13.4 28.5L13.6 26.5L13.4 24.5Z' fill='url(%23f)' opacity='0.6'/%3E%3C/svg%3E") right center / 24px 36px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 36' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='f' x2='0' y2='1'%3E%3Cstop stop-color='%23000'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='u' x2='0' y2='1'%3E%3Cstop stop-color='%23000' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23000'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 0H120V1.6L117.5 1.9L115 2.2L112.5 3.6L110 2L107.5 2.1L105 2.3L102.5 1.5L100 2.1L97.5 2.4L95 3L92.5 1.4L90 1.6L87.5 1.4L85 3.1L82.5 2.7L80 1.4L77.5 3.9L75 3.8L72.5 2.5L70 2.4L67.5 1.5L65 1.4L62.5 2.1L60 1.4L57.5 1.5L55 1.6L52.5 1.4L50 2L47.5 1.9L45 3.2L42.5 2.1L40 2.5L37.5 2L35 2.5L32.5 1.9L30 1.6L27.5 4L25 4L22.5 3.2L20 2.7L17.5 1.7L15 1.5L12.5 1.6L10 1.4L7.5 2.9L5 1.8L2.5 3.3L0 1.8Z' opacity='.5'/%3E%3Cpath d='M0 36H120V31L116 32.9L112 32.5L108 29.5L104 30.2L100 32.7L96 31.1L92 32.9L88 30.9L84 29.8L80 31.7L76 32.2L72 30.4L68 29.8L64 30.7L60 32.9L56 32.2L52 29.9L48 30.4L44 29.9L40 29.7L36 32.3L32 30.1L28 31.5L24 31.1L20 30.2L16 32.1L12 30L8 31.8L4 29.9L0 31Z' fill='url(%23u)' opacity='.45'/%3E%3Cpath d='M2.6 1.5L2.9 3.5L2.6 5.5L2.7 7.5L3.1 9.5L3 11.5L3.1 13.5L3.3 13.8L3.5 13.5L3.5 11.5L3.6 9.5L3.2 7.5L3.2 5.5L3.6 3.5L3.4 1.5Z' fill='url(%23f)' opacity='0.6'/%3E%3Cpath d='M4.3 2L4.3 3L4.1 4L4.4 5L4.5 6L4.3 7L4.2 8L4.3 8.1L4.4 8L4.6 7L4.8 6L4.7 5L4.4 4L4.6 3L4.7 2Z' fill='url(%23f)' opacity='0.42'/%3E%3Cpath d='M7.3 1.5L7.4 3.5L7.5 5.5L7.3 7.5L7.4 9.5L7.5 11.5L7.4 13.5L7.6 13.8L7.8 13.5L8 11.5L7.9 9.5L7.8 7.5L8.1 5.5L8.1 3.5L8 1.5Z' fill='url(%23f)' opacity='0.4'/%3E%3Cpath d='M9 2L9.1 3L8.9 4L9.1 5L9.1 6L9.2 7L9 8L9.1 8.1L9.2 8L9.4 7L9.4 6L9.4 5L9.2 4L9.5 3L9.4 2Z' fill='url(%23f)' opacity='0.28'/%3E%3Cpath d='M13.8 1.5L13.7 2.7L13.9 3.8L13.8 5L14.1 6.2L14 7.3L13.9 8.5L14.3 9.1L14.7 8.5L14.9 7.3L15.1 6.2L14.9 5L15.2 3.8L15.1 2.7L15.3 1.5Z' fill='url(%23f)' opacity='0.29'/%3E%3Cpath d='M16.5 2L16.3 2.6L16.4 3.2L16.6 3.8L16.7 4.3L16.6 4.9L16.5 5.5L16.7 5.8L16.9 5.5L17.1 4.9L17.3 4.3L17.1 3.8L17 3.2L17 2.6L17.2 2Z' fill='url(%23f)' opacity='0.2'/%3E%3Cpath d='M23.8 1.5L23.7 3.5L23.9 5.5L24 7.5L24.3 9.5L24 11.5L24.1 13.5L24.7 14.3L25.2 13.5L25.3 11.5L25.8 9.5L25.7 7.5L25.7 5.5L25.6 3.5L25.9 1.5Z' fill='url(%23f)' opacity='0.28'/%3E%3Cpath d='M29.6 1.5L29.6 3L29.5 4.5L29.9 6L29.7 7.5L29.7 9L29.9 10.5L30.4 11.2L30.9 10.5L30.9 9L31 7.5L31.3 6L31.1 4.5L31.3 3L31.4 1.5Z' fill='url(%23f)' opacity='0.62'/%3E%3Cpath d='M32.7 2L32.7 2.8L32.7 3.5L32.6 4.2L33 5L33 5.8L32.7 6.5L33 6.9L33.2 6.5L33.5 5.8L33.7 5L33.3 4.2L33.5 3.5L33.5 2.8L33.6 2Z' fill='url(%23f)' opacity='0.43'/%3E%3Cpath d='M40.5 1.5L40.6 4.7L40.9 7.8L41 11L41 14.2L41.1 17.3L41.1 20.5L41.5 21L41.9 20.5L42 17.3L41.9 14.2L42.1 11L42 7.8L41.9 4.7L41.9 1.5Z' fill='url(%23f)' opacity='0.52'/%3E%3Cpath d='M48.7 1.5L48.6 2.7L48.9 3.8L48.8 5L48.7 6.2L48.7 7.3L48.8 8.5L49 8.8L49.3 8.5L49.3 7.3L49.3 6.2L49.5 5L49.6 3.8L49.4 2.7L49.5 1.5Z' fill='url(%23f)' opacity='0.3'/%3E%3Cpath d='M55.3 1.5L55.3 4L55.4 6.5L55.6 9L55.3 11.5L55.3 14L55.5 16.5L56 17.2L56.5 16.5L56.4 14L56.6 11.5L57 9L57 6.5L57 4L57.1 1.5Z' fill='url(%23f)' opacity='0.44'/%3E%3Cpath d='M59.8 1.5L59.8 3L59.9 4.5L60 6L60.2 7.5L60.4 9L60.5 10.5L61.1 11.4L61.7 10.5L61.8 9L61.7 7.5L61.6 6L61.7 4.5L61.7 3L61.9 1.5Z' fill='url(%23f)' opacity='0.39'/%3E%3Cpath d='M63.2 2L63.1 2.8L63.5 3.5L63.2 4.2L63.2 5L63.4 5.8L63.6 6.5L63.9 6.9L64.2 6.5L64 5.8L64 5L64 4.2L64.4 3.5L64.1 2.8L64.3 2Z' fill='url(%23f)' opacity='0.27'/%3E%3Cpath d='M62.9 1.5L62.9 2.7L62.9 3.8L63.1 5L63.3 6.2L63.3 7.3L63.3 8.5L64 9.5L64.7 8.5L64.9 7.3L65 6.2L65 5L65.1 3.8L65.2 2.7L65.4 1.5Z' fill='url(%23f)' opacity='0.36'/%3E%3Cpath d='M74.4 1.5L74.4 6.2L74.3 10.8L74.3 15.5L74.5 20.2L74.4 24.8L74.5 29.5L74.8 30L75.2 29.5L75.2 24.8L75.4 20.2L75.3 15.5L75.4 10.8L75.7 6.2L75.7 1.5Z' fill='url(%23f)' opacity='0.58'/%3E%3Cpath d='M79 1.5L78.9 4L79 6.5L79 9L79.1 11.5L79.2 14L79 16.5L79.3 17L79.7 16.5L79.9 14L79.9 11.5L79.9 9L80 6.5L80 4L80.1 1.5Z' fill='url(%23f)' opacity='0.31'/%3E%3Cpath d='M81.2 2L81.1 3.2L81 4.5L81.2 5.8L81.4 7L81.2 8.2L81.2 9.5L81.4 9.7L81.5 9.5L81.5 8.2L81.8 7L81.7 5.8L81.5 4.5L81.6 3.2L81.8 2Z' fill='url(%23f)' opacity='0.22'/%3E%3Cpath d='M84.6 1.5L84.8 3L84.8 4.5L84.6 6L84.9 7.5L85 9L85.2 10.5L85.6 11.1L86 10.5L85.9 9L85.9 7.5L85.8 6L86.1 4.5L86.2 3L86 1.5Z' fill='url(%23f)' opacity='0.57'/%3E%3Cpath d='M92.1 1.5L92.2 4.7L92.2 7.8L92.2 11L92 14.2L92.3 17.3L92.4 20.5L92.8 21.1L93.3 20.5L93.3 17.3L93.1 14.2L93.4 11L93.5 7.8L93.7 4.7L93.6 1.5Z' fill='url(%23f)' opacity='0.51'/%3E%3Cpath d='M99.5 1.5L99.3 4.7L99.4 7.8L99.5 11L99.4 14.2L99.7 17.3L99.3 20.5L99.6 21L100 20.5L100.4 17.3L100.2 14.2L100.4 11L100.5 7.8L100.4 4.7L100.7 1.5Z' fill='url(%23f)' opacity='0.54'/%3E%3Cpath d='M106.1 1.5L106 2.3L106.2 3.2L106.3 4L106.4 4.8L106.4 5.7L106.6 6.5L106.8 6.9L107.1 6.5L107 5.7L107.1 4.8L107.1 4L107 3.2L106.9 2.3L107.1 1.5Z' fill='url(%23f)' opacity='0.38'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+.like-mount:has(> .broken)::before, .like-mount:has(> .broken)::after { visibility: visible; }
 @media (prefers-reduced-motion: no-preference) {
   .like.broken { cursor: pointer; } /* poke it: it sparks and rattles */
 }
@@ -1477,6 +1513,17 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
       <clipPath id="${uid}-r"><polygon points="24,0 12,0 ${CRACK} 12,24 24,24"/></clipPath>
     </defs>${half('l', `${uid}-l`)}${half('r', `${uid}-r`)}</svg>`;
   };
+
+  // Make `chip` breakable (see breakChip): a heart that can split, and a mount around the chip
+  // that stays put when it falls and shows the casing it was screwed into (see .like-mount).
+  function makeBreakable(chip, uid) {
+    chip.classList.add('breakable');
+    chip.querySelector('.heart').innerHTML = crackableHeart(uid);
+    const mount = document.createElement('span');
+    mount.className = 'like-mount';
+    chip.before(mount);
+    mount.append(chip);
+  }
 
   // The chip's right end works loose and drops; it swings on its left end and settles hanging.
   const HINGE = [
@@ -2704,8 +2751,7 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
       this.ms = q('.rt-ms'); this.srv = q('.node.server'); this.wire = q('.wire');
       this.cap = q('.rt-cap'); this.out = q('.tk-out'); this.tryEl = q('.rt-try');
       if (this.r.fails) {
-        this.chip.classList.add('breakable');
-        this.heart.innerHTML = crackableHeart(`rt-${this.mode}`);
+        makeBreakable(this.chip, `rt-${this.mode}`);
       }
       this.fit();
     }
@@ -3429,7 +3475,7 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
   // "Whoops" chip: its heart breaks 1 s after the chip first comes into view.
   const whoops = document.querySelector('.like.breakable');
   if (whoops) {
-    whoops.querySelector('.heart').innerHTML = crackableHeart('whoops');
+    makeBreakable(whoops, 'whoops');
     const io = new IntersectionObserver((entries) => {
       if (!entries.some((e) => e.isIntersecting)) return;
       io.disconnect();
