@@ -1048,7 +1048,7 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
     <h1>Optimistic Update vs. Immediate Intent</h1>
     <p class="lede">Both respond as soon as you tap, but an <b>optimistic update</b> shows the expected result and <b>lies to you</b> as long as that result isn't actually <i>persisted</i>. <b>Immediate intent</b> however shows what’s <b>actually happening</b> now and doesn't lie.</p>
     <details class="scope">
-      <summary><span class="ps-more">DISCLAIMER: This applies to apps where the server behind a network is the source of truth</span></summary>
+      <summary><span class="ps-more"><b>DISCLAIMER</b>: This applies to apps where the server behind a network is the source of truth</span></summary>
       <div class="scope-body">
         <p>I'll carefully assume that most of the apps you use daily are centralized systems on the internet (Social networks, Shopping sites, YouTube/Neflix/etc.) where the server is the source of truth and this UX design pattern primarily applies to these kinds of apps.</p>
         <p><a href="https://doi.org/10.1145/3359591.3359737" target="_blank" rel="noopener">Local-first</a> or offline apps don't suffer from failing/unreliable networks because their source of truth sits on the same device, there's no network and feedback can be provided instantaneously.</p>
@@ -1260,7 +1260,7 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
         <a class="btn" href="https://github.com/romshark/ux-immediate-intent/issues/new?template=harmless-use-case.yml" target="_blank" rel="noopener"><span data-icon="issue" aria-hidden="true"></span>File an issue</a>
       </div>
       <details class="cta-sub cta-ps">
-        <summary>P.S. even a "like", <span class="ps-more">is not harmless</span>.</summary>
+        <summary>P.S. even dropping a "like", <span class="ps-more">is not harmless</span>.</summary>
         <div class="ps-body">
           <p class="ps-side">Receiving side</p>
           <ul>
@@ -1653,13 +1653,13 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
   const SCENARIOS = [
     // `anchor` is the section's URL fragment (#…); keep it stable so shared links keep working.
     { id: 'success', anchor: 'request-succeeds', title: 'The request succeeds',
-      sub: 'The network and server work as expected. Nothing to see here really.' },
-    { id: 'cancel', anchor: 'user-leaves', title: 'The user leaves during the request',
-      sub: 'They close the tab or browser before it finishes.' },
+      sub: 'The happy path, where optimistic updates indeed <i>appear</i> to be faster. (Spoiler: they\'re lying.)' },
     { id: 'stuck', anchor: 'request-stalls', title: 'The request stalls in the network',
-      sub: 'The connection drops, so the app gets no response. (FYI: the internet is <a href="https://queue.acm.org/detail.cfm?id=2655736" target="_blank" rel="noopener">inherently unreliable</a>)' },
-    { id: 'error', anchor: 'server-fails', title: 'The server fails to save the like',
-      sub: 'The request arrives, but the server returns a 500 error. (Disk full, SRE is sleeping, sorry 🤷‍♂️)' },
+      sub: 'On a mobile network, the user could experience heavy packet loss. (FYI: the internet is <a href="https://queue.acm.org/detail.cfm?id=2655736" target="_blank" rel="noopener">inherently unreliable</a>)' },
+    { id: 'cancel', anchor: 'user-leaves', title: 'The user leaves during the request',
+      sub: 'Networks can be unpredictable, and the user might close the tab or app before the request finishes.' },
+    { id: 'error', anchor: 'server-fails', title: 'The server fails to process the request',
+      sub: 'Requests may arrive normally, but the server returns a 500 error. (Disk full, SRE is asleep, sorry 🤷‍♂️)' },
   ];
 
   const VERDICT_WAIT = 'The result appears when the request finishes.'; // until a cell's result is in
@@ -1824,8 +1824,8 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
     return `
       <div class="post">
         <div class="post-head">
-          <div class="avatar" aria-hidden="true">JP</div>
-          <div><div class="name">Juniper Park</div><div class="meta">@juniper · 2h</div></div>
+          <div class="avatar" aria-hidden="true">SC</div>
+          <div><div class="name">Spongevibe Codepants</div><div class="meta">@spongevibe · 2h</div></div>
         </div>
         <p class="post-text">Shipped optimistic likes today. Instant, and occasionally persistent 🚀</p>
         <div class="actions">
