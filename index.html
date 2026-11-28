@@ -284,6 +284,8 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
 .spark.alt { width: 4px; height: 4px; background: var(--red-2); }
 /* electric sparks from behind a broken chip: arcs, a flash and hot streaks */
 .sfx { position: absolute; z-index: -1; pointer-events: none; }
+/* flying sparks live here, behind the chip but outside it (it swings; they shouldn't) */
+.spark-layer { position: absolute; pointer-events: none; isolation: isolate; }
 .zap { /* a white-hot particle, stretched along its flight path (head on the right) */
   left: 50%; top: 50%; width: 8px; height: 2px; border-radius: 1px;
   background: linear-gradient(90deg, rgb(255 110 0 / 0), #ffae2b 55%, #fff4c4);
@@ -1507,7 +1509,37 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
     const arcs = power < 1 ? 1 + (Math.random() < .35) : Math.round(3 * power);
     for (let i = 0, at = 0; i < arcs; i++, at += (60 + Math.random() * 90) / power) setTimeout(() => sparkArc(chip, power), at);
     if (power >= 1) sparkFlash(chip);
-    for (let i = 0; i < n; i++) sparkStreak(chip, power);
+    if (!n) return;
+    // Arcs and the flash belong to the chip and swing with it; flying sparks leave it, so they
+    // start where the chip is right now and then move on their own.
+    const layer = sparkLayer(chip), place = chipFrame(chip), w = chip.offsetWidth, h = chip.offsetHeight;
+    for (let i = 0; i < n; i++) sparkStreak(layer, place(w * (.15 + Math.random() * .7), h / 2), power);
+  }
+
+  // A layer just behind `chip` for sparks that have left it: same box as the chip's layout
+  // box, but not inside the chip, so it doesn't swing, shake or fall with it.
+  function sparkLayer(chip) {
+    let layer = chip.previousElementSibling;
+    if (!layer?.classList.contains('spark-layer')) {
+      layer = document.createElement('span');
+      layer.className = 'spark-layer';
+      layer.setAttribute('aria-hidden', 'true');
+      chip.before(layer);
+    }
+    const s = layer.style;
+    s.left = `${chip.offsetLeft}px`; s.top = `${chip.offsetTop}px`;
+    s.width = `${chip.offsetWidth}px`; s.height = `${chip.offsetHeight}px`;
+    return layer;
+  }
+
+  // Maps a point of `chip`'s layout box to where it is now, with the chip's current (animated)
+  // transform applied around its transform-origin.
+  function chipFrame(chip) {
+    const cs = getComputedStyle(chip);
+    if (cs.transform === 'none') return (x, y) => [x, y];
+    const m = new DOMMatrix(cs.transform);
+    const [ox, oy] = cs.transformOrigin.split(' ').map(parseFloat);
+    return (x, y) => { const p = m.transformPoint(new DOMPoint(x - ox, y - oy)); return [p.x + ox, p.y + oy]; };
   }
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -1568,11 +1600,12 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
       { duration: 220, easing: 'ease-out', fill: 'forwards' }).onfinish = () => f.remove();
   }
 
-  // A hot particle from a random spot under the pill: it shoots up and out past the edge, then
-  // falls and fades, stretched and turned along its velocity like a streak.
-  function sparkStreak(chip, power) {
-    const z = sfx(chip, 'span', 'zap');
-    z.style.left = `${15 + Math.random() * 70}%`;
+  // A hot particle from (sx, sy) under the pill, in `layer`: it shoots up and out past the edge,
+  // then falls and fades, stretched and turned along its velocity like a streak.
+  function sparkStreak(layer, [sx, sy], power) {
+    const z = sfx(layer, 'span', 'zap');
+    z.style.left = `${sx.toFixed(1)}px`;
+    z.style.top = `${sy.toFixed(1)}px`;
     const a = -Math.PI / 2 + (Math.random() - .5) * Math.PI * 1.7; // mostly upward
     const v = (30 + Math.random() * 40) * power; // how far it flies; enough to clear the pill
     const g = 35 + Math.random() * 35;           // how far gravity pulls it down
