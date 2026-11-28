@@ -877,7 +877,8 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
    one with the lane's width (cqw), from a 320px phone up to desktop. */
 .sy-stage { align-self: stretch; container-type: inline-size; }
 /* The device in use stands in front, in color; the other waits behind it, smaller and grey.
-   They swap places when you put the iPad away. (iPad 16 × 19.2em, phone 9 × 16.6em.) */
+   They swap places when you put the iPad away, and at the end lie side by side, both in color,
+   to compare. They never pass through each other. (iPad 16 × 19.2em, phone 9 × 16.6em.) */
 .sy-devices {
   position: relative; width: 24em; height: 19.2em; margin: 0 auto;
   font-size: clamp(7px, 4cqw, 14px);
@@ -886,14 +887,30 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
   position: absolute; left: 0; top: 50%; z-index: 2;
   padding: .8em; border-radius: 1.6em; background: #111114;
   box-shadow: 0 1.2em 2.6em rgb(0 0 0 / .16), inset 0 0 0 1px rgb(255 255 255 / .1);
-  transition: transform .65s cubic-bezier(.4, 0, .2, 1), filter .65s ease, z-index .65s cubic-bezier(.4, 0, .2, 1);
+  transition: transform .65s cubic-bezier(.4, 0, .2, 1), filter .65s ease;
 }
 .sy-phone { padding: .5em; border-radius: 1.5em; }
-/* z-index flips halfway through, as they pass each other */
 .sy-ipad { transform: translate(2.5em, -50%); }
 .sy-phone { z-index: 1; transform: translate(15.1em, -50%) scale(.8); filter: grayscale(1); }
-.sy-devices[data-front="phone"] .sy-ipad { z-index: 1; transform: translate(9.2em, -50%) scale(.8); filter: grayscale(1); }
-.sy-devices[data-front="phone"] .sy-phone { z-index: 2; transform: translate(6em, -50%); filter: none; }
+/* Picking up the phone: the iPad steps back and aside until the phone, behind it, is clear; only
+   then does the phone come forward, in front, as the iPad settles behind it. */
+.sy-devices[data-front="phone"] .sy-dev { transition: none; animation: 1s cubic-bezier(.45, 0, .3, 1); }
+.sy-devices[data-front="phone"] .sy-ipad { z-index: 1; transform: translate(9.2em, -50%) scale(.8); filter: grayscale(1); animation-name: sy-ipad-back; }
+.sy-devices[data-front="phone"] .sy-phone { z-index: 2; transform: translate(6em, -50%); filter: none; animation-name: sy-phone-front; }
+@keyframes sy-ipad-back { /* at 45%: .4–14.8em, clear of the phone */
+  from { z-index: 2; transform: translate(2.5em, -50%); filter: none; }
+  45% { z-index: 2; transform: translate(-.4em, -50%) scale(.9); }
+  50% { z-index: 1; }
+}
+@keyframes sy-phone-front { /* at 45%: 15.55–23.65em */
+  from { z-index: 1; transform: translate(15.1em, -50%) scale(.8); filter: grayscale(1); }
+  45% { z-index: 1; transform: translate(15.1em, -50%) scale(.9); filter: grayscale(1); }
+  50% { z-index: 2; }
+}
+/* side by side, both at .9: phone 8.1em, a 1em gap, iPad 14.4em. The phone, in front, just slides
+   off to the left, and the iPad comes forward on the right. */
+.sy-devices[data-front="both"] .sy-ipad { z-index: 1; transform: translate(8.55em, -50%) scale(.9); filter: none; }
+.sy-devices[data-front="both"] .sy-phone { z-index: 2; transform: translate(-.2em, -50%) scale(.9); filter: none; }
 .sy-screen {
   position: relative; isolation: isolate; overflow: hidden; width: 14.4em; height: 17.6em;
   border-radius: .8em; background: var(--surface);
@@ -3123,6 +3140,7 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
     } },
     { label: 'Later, the iPad syncs', ms: 2800, run(l, at) {
       at(0, () => {
+        l.front('both'); // side by side, to compare: the phone on the left, the iPad on the right
         for (const d of [l.ipad, l.phone]) l.setClock(d, '8:12');
         l.online(l.ipad);
         l.queue('sending');
@@ -3215,7 +3233,8 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
       d.tag.innerHTML = `${icon}<span class="sy-tag-text">${text}</span>`;
       this.syncLine(d, state);
     }
-    // Which device is in your hand: in front and in color (see .sy-devices[data-front]).
+    // Which device is in your hand, 'ipad' or 'phone': in front and in color; or 'both', side by
+    // side (see .sy-devices[data-front]).
     front(which) { this.devs.dataset.front = which; }
     lock(d, on) { d.el.classList.toggle('locked', on); }
     online(d) { d.net.innerHTML = ICON.wifi; }
