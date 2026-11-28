@@ -106,6 +106,7 @@ h1 {
 .lede { max-width: 700px; margin: 0; color: var(--ink-2); font-size: 1.125rem; text-wrap: pretty; }
 /* scope note under the intro; the disclosure itself is styled with .cta-ps further down */
 .scope { margin-top: 14px; max-width: 700px; font-size: 1rem; color: var(--ink-2); }
+.scope + .scope { margin-top: 6px; }
 details.scope > summary { display: inline-block; } /* focus ring and hit area hug the text */
 .scope-body {
   margin-top: 10px; padding: 12px 16px; text-wrap: pretty;
@@ -1108,6 +1109,13 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
         <p>I’ll carefully assume that most of the apps you use daily are centralized systems on the internet (social networks, shopping sites, YouTube/Netflix/etc.) where the server is the source of truth and this UX design pattern primarily applies to these kinds of apps.</p>
         <p><a href="https://doi.org/10.1145/3359591.3359737" target="_blank" rel="noopener">Local-first</a> or offline apps don’t suffer from failing/unreliable networks because their source of truth sits on the same device: there’s no network, and feedback can be provided instantaneously.</p>
         <p>However, that doesn’t necessarily mean that local-first is the solution, because it introduces its own set of trade-offs that would likely outweigh any benefit.</p>
+      </div>
+    </details>
+    <details class="scope">
+      <summary><span class="ps-more"><b>TERMINOLOGY</b>: What I mean by “optimistic updates”</span></summary>
+      <div class="scope-body">
+        <p>It appears there’s no one common interpretation of “optimistic updates”. So to be clear, I define “optimistic updates” as UI updates that show you the final result of an operation that’s assumed to succeed but hasn’t completed yet, without explicitly indicating that the result is still unconfirmed.</p>
+        <p>Also, by my interpretation, “pessimistic UI” doesn’t require any sort of feedback between the invocation of the action and displaying the final result. Pessimistic UI can basically be clicking a button, seeing no changes for a while, until finally seeing the result (success/error). Immediate intent rules that out and requires <i>immediate</i> feedback on the <i>intent</i>.</p>
       </div>
     </details>
   </header>
