@@ -731,6 +731,15 @@ h1 {
 .tk-out.show { opacity: 1; transform: none; }
 .tk-out.bad { color: var(--bad); background: var(--bad-soft); }
 .tk-out.good { color: var(--good); background: var(--good-soft); }
+/* A lane's caption and its outcome chip share one spot: once the chip shows, it takes the
+   caption's place, so the two never tell the same thing twice. */
+.tk-end { display: grid; place-items: center; margin-top: auto; }
+.tk-end > * { grid-area: 1 / 1; }
+/* At the bottom, not centered: each lane reserves room for its own tallest caption, so only the
+   bottoms line up across the two lanes. */
+.tk-end > .tk-out { align-self: end; }
+.tk-end > p { transition: opacity .3s ease, visibility .3s; }
+.tk-end:has(> .tk-out.show) > p { opacity: 0; visibility: hidden; }
 
 /* phone frame */
 .phone {
@@ -877,8 +886,6 @@ h1 {
 
 /* takeaway 3: one tap, over a far and slow backend vs. a near and fast one */
 .rt-lane { align-items: stretch; }
-.rt-lane .tk-out { margin-top: auto; align-self: center; }
-.rt-cap, .kb-cap { align-self: center; }
 .rt-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .rt-watch { font: 650 1.75rem/1 var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
 .rt-watch small { margin-left: 3px; font-size: .875rem; color: var(--ink-3); letter-spacing: 0; }
@@ -892,7 +899,6 @@ h1 {
 
 /* takeaway 4: moving a Kanban card from Backlog to In Progress, and the move failing */
 .kb-lane { align-items: stretch; }
-.kb-lane .tk-out { margin-top: auto; align-self: center; }
 .kb-wrap { position: relative; }
 .kb { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; } /* always equal columns */
 .kb-col {
@@ -1050,8 +1056,8 @@ h1 {
 .sy-queue .dot { display: inline-block; margin-right: 7px; vertical-align: .05em; } /* stays with the text when it wraps */
 .sy-queue .stext { display: inline; }
 
-/* WCAG 2.2.2: a section's looping motion holds still while the section isn't playing (paused or
-   done). Only the loops: one-shots like .ping and .snapped still finish. */
+/* WCAG 2.2.2: a section's looping motion holds still while nothing in it is in motion (paused
+   between steps, or done). Only the loops: one-shots like .ping and .snapped still finish. */
 .at-rest .like.beat .heart, .at-rest .node.busy .spin, .at-rest .wire.flow-r .track, .at-rest .wire.flow-l .track,
 .at-rest .app[data-state] .take-ico, .at-rest .app[data-state] .day.today .wdot,
 .at-rest .kb-moving::before, .at-rest .kb-card.moving { animation-play-state: paused; }
@@ -2387,8 +2393,10 @@ h1 {
         <div class="hbar"></div>
         <span class="touch"></span><span class="hand">${ICON.hand}</span>
       </div></div>
-      <p class="phone-cap">${PHONE_CAPS.start}</p>
-      <span class="tk-out ${opt ? 'bad' : 'good'}">${opt ? '✗ Double dose' : '✓ Taken once'}</span>`;
+      <div class="tk-end">
+        <p class="phone-cap">${PHONE_CAPS.start}</p>
+        <span class="tk-out ${opt ? 'bad' : 'good'}">${opt ? '✗ Double dose' : '✓ Taken once'}</span>
+      </div>`;
   }
 
   // Every caption a phone can show; PhoneLane.fit() reserves room for the tallest.
@@ -2654,8 +2662,10 @@ h1 {
         <div class="rt-meta">Server in <b>${r.city}</b>, ${r.km} km away<br>Network <b>${r.net} ms</b> + ${r.speed} backend <b>${r.backend} ms</b></div>
         <div class="rt-try" aria-live="polite"></div>
       </div>
-      <p class="rt-cap">${RT_TEXT.start}</p>
-      <span class="tk-out ${r.out[0]}">${r.out[1]}</span>`;
+      <div class="tk-end">
+        <p class="rt-cap">${RT_TEXT.start}</p>
+        <span class="tk-out ${r.out[0]}">${r.out[1]}</span>
+      </div>`;
   }
 
   // One try on the near lane, starting `start` ms into the step: out, the server, and back.
@@ -2680,9 +2690,6 @@ h1 {
     backend: (r) => (r.fails
       ? `A ${r.speed} backend works on it for ${r.backend} ms, then fails.`
       : `A ${r.speed} backend takes ${r.backend} ms to save it.`),
-    done: (r) => (r.fails
-      ? `After ${r.net + r.backend} ms, an error. The like is retracted: it was never saved.`
-      : `Confirmed after ${r.net + r.backend} ms. Until then, “Liked” was a guess.`),
     failed: (n, wait) => `Attempt ${n} failed. Retrying in ${wait} ms…`,
     succeeded: 'Attempt 3 succeeded.',
     lying: 'Lying…',
@@ -2744,15 +2751,22 @@ h1 {
         l.travel('back', one, l.r.fails ? 'err' : 'req');
         l.watchTo(one + l.r.backend, l.r.net + l.r.backend);
       });
+      // The error arrives (at 810 ms): the like is retracted.
       at(one * RT_SCALE, () => {
-        l.caption(RT_TEXT.done(l.r));
         if (l.r.fails) {
           l.setChip('idle');
           l.tryLine(RT_TEXT.exposed);
         }
       });
     } },
-    { label: 'Result', ms: 800, run(l, at) { at(0, () => l.finish()); } },
+    // The retracted like breaks, and both lanes' outcome chips appear together, each taking its
+    // caption's place (see .tk-end). Long enough for the break to play out (see breakChip).
+    { label: 'Result', ms: 2400, run(l, at) {
+      at(0, () => {
+        if (l.r.fails) l.breakLike();
+        l.finish();
+      });
+    } },
   ];
 
   class RouteLane {
@@ -2774,7 +2788,7 @@ h1 {
       const T = RT_TEXT;
       fitTallest(this.cap, this.cap, this.intent
         ? [T.start, T.retrying]
-        : [T.start, T.liked(r), T.backend(r), T.done(r)]);
+        : [T.start, T.liked(r), T.backend(r)]);
       fitTallest(this.tryEl, this.tryEl, this.intent
         ? [T.failed(1, r.backoff[0]), T.failed(2, r.backoff[1]), T.succeeded]
         : [T.lying, T.stillLying, T.exposed]);
@@ -2797,17 +2811,15 @@ h1 {
         { duration: 300, easing: 'ease-out' });
     }
     setChip(state) {
-      const undo = this.chip.dataset.state === 'liked' && state === 'idle';
       this.chip.dataset.state = state;
       this.chip.classList.toggle('beat', state === 'pending');
       swap(this.label, LABEL[state]);
       if (state === 'liked') {
         this.heart.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35)', offset: .4 }, { transform: 'scale(1)' }],
           { duration: 450, easing: 'ease-out' });
-      } else if (undo) {
-        breakChip(this.chip); // same break as the "Whoops" chip at the top
       }
     }
+    breakLike() { breakChip(this.chip); } // same break as the "Whoops" chip at the top
     // A packet crossing the wire, taking `sim` ms (scaled) on the shared clock.
     travel(dir, sim, kind = 'req') {
       const p = document.createElement('div');
@@ -2874,8 +2886,10 @@ h1 {
         <span class="p-cursor">${ICON.cursor}</span>
         <div class="toast" role="status"></div>
       </div>
-      <p class="kb-cap">${KB_CAPS.start}</p>
-      <span class="tk-out ${kind}">${out}</span>`;
+      <div class="tk-end">
+        <p class="kb-cap">${KB_CAPS.start}</p>
+        <span class="tk-out ${kind}">${out}</span>
+      </div>`;
   }
 
   // Every caption a lane can show; KanbanLane.fitCaption() reserves room for the tallest,
@@ -3258,8 +3272,10 @@ h1 {
           <span class="touch"></span><span class="hand">${ICON.hand}</span>
         </div></div>
         <div class="net-foot sy-queue"><span class="dot"></span><span class="stext"></span></div>
-        <p class="sy-cap">${SY_CAPS.start}</p>
-        <span class="tk-out ${kind}">${out}</span>`;
+        <div class="tk-end">
+          <p class="sy-cap">${SY_CAPS.start}</p>
+          <span class="tk-out ${kind}">${out}</span>
+        </div>`;
       const q = (s, root = this.body) => root.querySelector(s);
       const device = (el) => ({
         el, row: q('.sy-new', el), tag: q('.sy-tag', el), sync: q('.sy-sync', el),
@@ -3367,6 +3383,9 @@ h1 {
     get last() { return this.steps.length - 1; }
     get finished() { return this.i === this.last && this.held; }
     get active() { return this.playing && !this.finished; }
+    // Something is in motion: it plays, or a step is still running (one chosen by hand, or the
+    // current one after a pause: a step always runs to its end).
+    get moving() { return this.active || (this.i >= 0 && !this.held); }
 
     goto(i) {
       i = Math.max(0, Math.min(i, this.last));
@@ -3642,15 +3661,16 @@ h1 {
   };
 
   // Dim the sides of a section that's not playing on its own, unless they're mostly on screen.
-  // A section's heading and controls dim once all its sides have. Sides of a section that's
-  // not playing also hold their looping motion still (.at-rest).
+  // A section's heading and controls dim once all its sides have. Sides of a section where
+  // nothing is in motion also hold their looping motion still (.at-rest); a step chosen by hand
+  // still runs, so its spinners spin and its hearts beat until it ends.
   function refreshDim() {
     for (const p of players) {
       let allDim = true;
       for (const u of p.units) {
         const dim = !p.active && onScreen(u.el) < RELEVANT;
         u.el.classList.toggle('dim', dim);
-        const rest = !p.active;
+        const rest = !p.moving;
         if (u.el.classList.contains('at-rest') !== rest) {
           u.el.classList.toggle('at-rest', rest); // CSS loops follow the class
           for (const a of u.el.getAnimations({ subtree: true })) { // loop() ones are told
