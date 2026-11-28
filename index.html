@@ -104,18 +104,42 @@ h1 {
   margin: 10px 0 14px; font-weight: 750; text-wrap: balance;
 }
 .lede { max-width: 700px; margin: 0; color: var(--ink-2); font-size: 1.125rem; text-wrap: pretty; }
-/* scope note under the intro; the disclosure itself is styled with .cta-ps further down */
-.scope { margin-top: 14px; max-width: 700px; font-size: 1rem; color: var(--ink-2); }
-.scope + .scope { margin-top: 6px; }
-details.scope > summary { display: inline-block; } /* focus ring and hit area hug the text */
-.scope-body {
-  margin-top: 10px; padding: 12px 16px; text-wrap: pretty;
-  background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+/* Fold: a card that opens in place, with a plain label and a chevron, so it reads as something to
+   open rather than as small print. Used by the intro's scope notes and the takeaways' resources. */
+.fold {
+  width: fit-content; max-width: 48rem; color: var(--ink-2); /* closed: hugs the label */
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  box-shadow: var(--shadow); transition: border-color .2s;
 }
-.scope-body p { margin: 0; }
-.scope-body p + p { margin-top: 8px; }
-.scope-body a { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 2px; transition: color .2s, text-decoration-color .2s; }
-.scope-body a:hover { color: var(--ink); text-decoration-color: var(--ink-3); }
+.fold[open] { width: 100%; } /* open: as wide as it may get, for comfortable reading */
+.fold:hover { border-color: color-mix(in srgb, var(--ink-3) 55%, var(--border)); }
+.fold > summary {
+  display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px;
+  list-style: none; cursor: pointer; border-radius: 11px;
+  font-size: 1rem; font-weight: 600; line-height: 1.4; color: var(--ink);
+}
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
+.fold > summary::after { /* chevron at the far end: down when closed, up when open */
+  content: ''; flex: none; width: 7px; height: 7px; margin: 5px 4px 0 auto;
+  border-right: 2px solid var(--ink-3); border-bottom: 2px solid var(--ink-3);
+  transform: rotate(45deg); transition: transform .2s ease, border-color .2s;
+}
+.fold > summary:hover::after { border-color: var(--ink); }
+.fold[open] > summary::after { transform: translateY(4px) rotate(-135deg); }
+.fold-body {
+  margin: 0 14px; padding: 12px 2px 14px; text-wrap: pretty;
+  border-top: 1px solid var(--border);
+}
+.fold-body p { margin: 0; }
+.fold-body p + p { margin-top: 8px; }
+.fold-body a { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 2px; transition: color .2s, text-decoration-color .2s; }
+.fold-body a:hover { color: var(--ink); text-decoration-color: var(--ink-3); }
+
+/* Scope notes under the intro (disclaimer, terminology): side by side while closed; an open one
+   takes a row of its own (.fold[open] is 100% wide), up to the fold's max width. Title first. */
+.scopes { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; max-width: 48rem; margin-top: 20px; }
+.scope-title { font-weight: 600; color: var(--ink); }
 
 .btn {
   all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 7px;
@@ -151,7 +175,6 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
 .seq .arrow svg { width: 24px; height: 12px; }
 
 /* ---------- sticky column bar ---------- */
-.demo { margin-top: 28px; }
 /* Column labels that appear only once stuck to the top (where they'd otherwise repeat the
    approach cards). The negative margin lets the bar overlay content instead of taking space. */
 .colbar {
@@ -167,9 +190,9 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
 .colbar > div { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1rem; }
 
 /* ---------- rows ---------- */
-.row { margin-top: 26px; scroll-margin-top: 64px; } /* clear the sticky column bar */
+.row { scroll-margin-top: 64px; } /* clear the sticky column bar */
 .row { --h3: 2rem; --h3-lh: 1.2; --num: 2.25rem; } /* heading size, its line height, its number's circle */
-.row + .row { margin-top: 44px; padding-top: 40px; border-top: 1px solid var(--border); } /* a divider between scenarios */
+.row { margin-top: 44px; padding-top: 40px; border-top: 1px solid var(--border); } /* a divider above each scenario, the first one too */
 .row-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
 /* centered on the heading's first line, whatever their sizes (set on .row) */
 .num {
@@ -492,7 +515,14 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
 .net-foot[data-kind="warn"] .dot { background: var(--warn); }
 .net-foot[data-kind="bad"] .dot { background: var(--bad); }
 .stext { display: inline-block; flex: 1; min-width: 0; line-height: 1.35; }
-.timer { flex: none; font: 500 .875rem/1 var(--mono); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+/* elapsed time: under the wire, on the same line as the Browser and Server labels.
+   It shares the wire's grid cell, so the wire is placed there too: otherwise auto-placement
+   would push the wire and the server node along to make room for it. */
+.net-row:has(> .timer) > .wire { grid-area: 1 / 2; }
+.timer {
+  grid-area: 1 / 2; justify-self: center; align-self: end;
+  font: 500 .75rem/1.5 var(--mono); color: var(--ink-3); font-variant-numeric: tabular-nums;
+}
 
 /* truth row */
 .truth { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; padding: 0 2px; }
@@ -514,16 +544,31 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
 .truth[data-kind="info"] .tflag { background: var(--info-soft); color: var(--info); }
 .truth[data-kind="info"] .tsym { color: var(--info); }
 
-/* verdict */
+/* verdict: a dashed slot with three dots until the result is in, then filled with it */
 .verdict {
-  margin-top: auto; min-height: 64px; padding: 10px 12px; border-radius: 10px;
-  font-size: 1rem; line-height: 1.45; color: var(--ink-3); background: var(--surface-2);
-  transition: background-color .45s, color .45s;
+  display: grid; /* .vin fills it, so the dots can center */
+  margin-top: auto; min-height: 64px; padding: 9px 11px; border-radius: 10px;
+  font-size: 1rem; line-height: 1.45; color: var(--ink);
+  border: 1px dashed var(--border); /* stays, transparent once filled, so the size doesn't change */
+  transition: background-color .45s, border-color .45s;
 }
 .vin { display: block; }
-.verdict.good { background: var(--good-soft); color: var(--ink); }
+/* The dots pulse in turn only while the section plays: a loop, so it's still at rest
+   (WCAG 2.2.2, see .at-rest) and for reduced motion. */
+.vdots { display: flex; align-items: center; justify-content: center; gap: 6px; height: 100%; }
+.vdots i { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-3); opacity: .5; }
+@media (prefers-reduced-motion: no-preference) {
+  .cell:not(.at-rest) .vdots i { animation: vdot 1.2s ease-in-out infinite; }
+  .cell:not(.at-rest) .vdots i:nth-child(2) { animation-delay: .15s; }
+  .cell:not(.at-rest) .vdots i:nth-child(3) { animation-delay: .3s; }
+}
+@keyframes vdot {
+  0%, 60%, 100% { opacity: .3; transform: scale(.75); }
+  30% { opacity: 1; transform: scale(1); }
+}
+.verdict.good { background: var(--good-soft); border-color: transparent; }
 .verdict.good strong { color: var(--good); }
-.verdict.bad { background: var(--bad-soft); color: var(--ink); }
+.verdict.bad { background: var(--bad-soft); border-color: transparent; }
 .verdict.bad strong { color: var(--bad); }
 
 /* takeaway: no card, set apart by a clear divider above it (firmer than the scenarios' one) */
@@ -554,33 +599,18 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
 .tk-sub a:hover { color: var(--ink); text-decoration-color: var(--ink-3); }
 .tk-close { margin: 22px 0 0; font-size: 1.0625rem; color: var(--ink-2); text-wrap: pretty; }
 
-/* research backing a takeaway */
-.tk-research { margin: 18px 0 0; max-width: 680px; }
-.tk-research-title { margin: 0 0 8px; font-size: .75rem; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+/* research backing a takeaway: a fold (see .fold), its bullets in the takeaway's color */
+.takeaway { --tk-accent: var(--red); } /* match the takeaway's icon */
+#takeaway-2 { --tk-accent: var(--warn); }
+#takeaway-3 { --tk-accent: var(--info); }
+#takeaway-4 { --tk-accent: #a259e6; }
+#takeaway-5 { --tk-accent: #0d9488; }
+.tk-research { margin: 18px 0 0; }
+.tk-group + .tk-group { margin-top: 8px; }
 .tk-research ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .tk-research li { position: relative; padding-left: 16px; font-size: 1rem; color: var(--ink-2); text-wrap: pretty; }
-.tk-research li::before { content: ''; position: absolute; left: 3px; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--warn); }
-#takeaway-1 .tk-research li::before { background: var(--red); } /* match the takeaway's icon */
-#takeaway-3 .tk-research li::before { background: var(--info); }
-#takeaway-4 .tk-research li::before { background: #a259e6; }
-#takeaway-5 .tk-research li::before { background: #0d9488; }
+.tk-research li::before { content: ''; position: absolute; left: 3px; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--tk-accent); }
 .tk-research code { padding: 1px 5px; border-radius: 4px; font: 500 .875rem/1.4 var(--mono); background: var(--surface-2); }
-/* collapsible resource groups: the title is the toggle */
-.tk-group + .tk-group { margin-top: 6px; }
-.tk-group > summary {
-  display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 4px 0;
-  list-style: none; cursor: pointer; border-radius: 4px; transition: color .2s;
-}
-.tk-group > summary::-webkit-details-marker { display: none; }
-.tk-group > summary:hover { color: var(--ink-2); }
-.tk-group > summary:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
-.tk-group > summary::after {
-  content: ''; width: 5px; height: 5px; margin-top: -3px;
-  border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
-  transform: rotate(45deg); transition: transform .2s ease;
-}
-.tk-group[open] > summary::after { transform: translateY(3px) rotate(-135deg); }
-.tk-group > ul { margin: 6px 0 10px; }
 .tk-research b { color: var(--ink); }
 .tk-research a { color: var(--ink-3); white-space: nowrap; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 2px; transition: color .2s, text-decoration-color .2s; }
 .tk-research a:hover { color: var(--ink); text-decoration-color: var(--ink-3); }
@@ -597,18 +627,18 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
 .cta-sub a { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 2px; transition: color .2s, text-decoration-color .2s; }
 .cta-sub a:hover { color: var(--ink); text-decoration-color: var(--ink-3); }
 
-/* P.S. disclosure: "is not harmless" expands into the evidence (and the intro's scope note) */
-.cta-ps summary, .scope summary { display: block; list-style: none; cursor: pointer; border-radius: 6px; }
-.cta-ps summary::-webkit-details-marker, .scope summary::-webkit-details-marker { display: none; }
-.cta-ps summary:focus-visible, .scope summary:focus-visible { outline: 2px solid var(--info); outline-offset: 3px; }
-.cta-ps summary::after, .scope summary::after {
+/* P.S. disclosure: "is not harmless" expands into the evidence */
+.cta-ps summary { display: block; list-style: none; cursor: pointer; border-radius: 6px; }
+.cta-ps summary::-webkit-details-marker { display: none; }
+.cta-ps summary:focus-visible { outline: 2px solid var(--info); outline-offset: 3px; }
+.cta-ps summary::after {
   content: ''; display: inline-block; width: 6px; height: 6px; margin-left: 8px;
   border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
   transform: translateY(-3px) rotate(45deg); transition: transform .2s ease;
 }
-.cta-ps[open] summary::after, .scope[open] summary::after { transform: translateY(0) rotate(-135deg); }
+.cta-ps[open] summary::after { transform: translateY(0) rotate(-135deg); }
 .ps-more { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 2px; transition: color .2s, text-decoration-color .2s; }
-.cta-ps summary:hover .ps-more, .scope summary:hover .ps-more { color: var(--ink); text-decoration-color: var(--ink-3); }
+.cta-ps summary:hover .ps-more { color: var(--ink); text-decoration-color: var(--ink-3); }
 .ps-body {
   margin: 12px auto 0; max-width: 480px; padding: 14px 16px; text-align: left;
   background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
@@ -1067,8 +1097,7 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
   .player .psteps { order: 1; flex: 1 0 100%; margin: 0; }
   .player .pstep { flex: 1; width: auto; min-width: 24px; }
   .player .plabel { order: 2; flex: 1 0 100%; justify-content: center; } /* the step's name, on its own line under the bars */
-  .row { margin-top: 34px; scroll-margin-top: 16px; }
-  .row + .row { margin-top: 40px; padding-top: 36px; }
+  .row { margin-top: 40px; padding-top: 36px; scroll-margin-top: 16px; }
   .takeaway { margin-top: 56px; padding-top: 48px; }
   .tk-hero { align-items: flex-start; gap: 14px; }
   .tk-icon { width: 52px; height: 52px; margin-top: 2px; }
@@ -1103,21 +1132,25 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
     <div class="eyebrow">UX pattern demo</div>
     <h1>Optimistic Update vs. Immediate Intent</h1>
     <p class="lede">Both respond as soon as you tap, but an <b>optimistic update</b> shows the expected result and <b>lies to you</b> as long as that result isn’t actually <i>persisted</i>. <b>Immediate intent</b>, however, shows what’s <b>actually happening</b> now and doesn’t lie.</p>
-    <details class="scope">
-      <summary><span class="ps-more"><b>DISCLAIMER</b>: This applies to apps where the server behind a network is the source of truth</span></summary>
-      <div class="scope-body">
-        <p>I’ll carefully assume that most of the apps you use daily are centralized systems on the internet (social networks, shopping sites, YouTube/Netflix/etc.) where the server is the source of truth and this UX design pattern primarily applies to these kinds of apps.</p>
-        <p><a href="https://doi.org/10.1145/3359591.3359737" target="_blank" rel="noopener">Local-first</a> or offline apps don’t suffer from failing/unreliable networks because their source of truth sits on the same device: there’s no network, and feedback can be provided instantaneously.</p>
-        <p>However, that doesn’t necessarily mean that local-first is the solution, because it introduces its own set of trade-offs that would likely outweigh any benefit.</p>
-      </div>
-    </details>
-    <details class="scope">
-      <summary><span class="ps-more"><b>TERMINOLOGY</b>: What I mean by “optimistic updates”</span></summary>
-      <div class="scope-body">
-        <p>It appears there’s no one common interpretation of “optimistic updates”. So to be clear, I define “optimistic updates” as UI updates that show you the final result of an operation that’s assumed to succeed but hasn’t completed yet, without explicitly indicating that the result is still unconfirmed.</p>
-        <p>Also, by my interpretation, “pessimistic UI” doesn’t require any sort of feedback between the invocation of the action and displaying the final result. Pessimistic UI can basically be clicking a button, seeing no changes for a while, until finally seeing the result (success/error). Immediate intent rules that out and requires <i>immediate</i> feedback on the <i>intent</i>.</p>
-      </div>
-    </details>
+    <div class="scopes">
+      <details class="fold scope">
+        <summary>Disclaimer</summary>
+        <div class="fold-body">
+          <p class="scope-title">This applies to apps where the server behind a network is the source of truth</p>
+          <p>I’ll carefully assume that most of the apps you use daily are centralized systems on the internet (social networks, shopping sites, YouTube/Netflix/etc.) where the server is the source of truth and this UX design pattern primarily applies to these kinds of apps.</p>
+          <p><a href="https://doi.org/10.1145/3359591.3359737" target="_blank" rel="noopener">Local-first</a> or offline apps don’t suffer from failing/unreliable networks because their source of truth sits on the same device: there’s no network, and feedback can be provided instantaneously.</p>
+          <p>However, that doesn’t necessarily mean that local-first is the solution, because it introduces its own set of trade-offs that would likely outweigh any benefit.</p>
+        </div>
+      </details>
+      <details class="fold scope">
+        <summary>Terminology</summary>
+        <div class="fold-body">
+          <p class="scope-title">What I mean by “optimistic updates”</p>
+          <p>It appears there’s no one common interpretation of “optimistic updates”. So to be clear, I define “optimistic updates” as UI updates that show you the final result of an operation that’s assumed to succeed but hasn’t completed yet, without explicitly indicating that the result is still unconfirmed.</p>
+          <p>Also, by my interpretation, “pessimistic UI” doesn’t require any sort of feedback between the invocation of the action and displaying the final result. Pessimistic UI can basically be clicking a button, seeing no changes for a while, until finally seeing the result (success/error). Immediate intent rules that out and requires <i>immediate</i> feedback on the <i>intent</i>.</p>
+        </div>
+      </details>
+    </div>
   </header>
 
   <main>
@@ -1167,13 +1200,15 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
     <p class="tk-close">Unlike optimistic updates, immediate intent doesn’t give you a false sense of safety.</p>
 
     <div class="tk-research">
-      <details class="tk-group">
-        <summary class="tk-research-title">Real cases</summary>
-        <ul>
-          <li><b>Orders that silently went nowhere.</b> The VA’s new health record system failed to deliver over 11,000 clinical orders and never told the clinicians who sent them. 149 patients were harmed, including a veteran at risk of suicide whose psychiatric follow-up was lost. <a href="https://www.oversight.gov/sites/default/files/oig-reports/VA/VAOIG-22-01137-204.pdf" target="_blank" rel="noopener">VA OIG, 2022</a></li>
-          <li><b>A pump that forgot the last dose.</b> After certain errors, the MiniMed 670G insulin pump showed 0.0 units of active insulin right after a large dose. A user who dosed again risked severe hypoglycemia. <a href="https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRes/res.cfm?ID=187401" target="_blank" rel="noopener">FDA recall, 2021</a></li>
-          <li><b>Insulin skipped without a word.</b> A bug in the Tandem Mobi Android app could drop part of an insulin dose without a distinct alert. <a href="https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRes/res.cfm?id=223287" target="_blank" rel="noopener">FDA recall, 2026</a></li>
-        </ul>
+      <details class="fold tk-group">
+        <summary>Real cases</summary>
+        <div class="fold-body">
+          <ul>
+            <li><b>Orders that silently went nowhere.</b> The VA’s new health record system failed to deliver over 11,000 clinical orders and never told the clinicians who sent them. 149 patients were harmed, including a veteran at risk of suicide whose psychiatric follow-up was lost. <a href="https://www.oversight.gov/sites/default/files/oig-reports/VA/VAOIG-22-01137-204.pdf" target="_blank" rel="noopener">VA OIG, 2022</a></li>
+            <li><b>A pump that forgot the last dose.</b> After certain errors, the MiniMed 670G insulin pump showed 0.0 units of active insulin right after a large dose. A user who dosed again risked severe hypoglycemia. <a href="https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRes/res.cfm?ID=187401" target="_blank" rel="noopener">FDA recall, 2021</a></li>
+            <li><b>Insulin skipped without a word.</b> A bug in the Tandem Mobi Android app could drop part of an insulin dose without a distinct alert. <a href="https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRes/res.cfm?id=223287" target="_blank" rel="noopener">FDA recall, 2026</a></li>
+          </ul>
+        </div>
       </details>
     </div>
   </section>
@@ -1197,13 +1232,15 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
     <p class="tk-close">Okay, okay... these numbers are not empirically measured, yet I bet you will agree that software you can <i>trust</i> saves you time.</p>
 
     <div class="tk-research">
-      <details class="tk-group">
-        <summary class="tk-research-title">What research says</summary>
-        <ul>
-          <li><b>One visible error is enough.</b> People avoid an algorithm after seeing it make a mistake, even when it outperforms humans. <a href="https://repository.upenn.edu/fnce_papers/58" target="_blank" rel="noopener">Dietvorst et al., 2015</a></li>
-          <li><b>Seeing failures makes people verify.</b> Operators who saw an automated aid fail checked its advice more carefully afterwards. <a href="https://depositonce.tu-berlin.de/handle/11303/8827" target="_blank" rel="noopener">Bahner et al., 2008</a></li>
-          <li><b>Checking breeds doubt.</b> The more people re-checked, the less they trusted their own memory, even though it stayed just as accurate. <a href="https://dare.uva.nl/id/09781f10-f8d7-40f2-b33a-0fab9bbfe5bd" target="_blank" rel="noopener">van den Hout &amp; Kindt, 2003</a></li>
-        </ul>
+      <details class="fold tk-group">
+        <summary>What research says</summary>
+        <div class="fold-body">
+          <ul>
+            <li><b>One visible error is enough.</b> People avoid an algorithm after seeing it make a mistake, even when it outperforms humans. <a href="https://repository.upenn.edu/fnce_papers/58" target="_blank" rel="noopener">Dietvorst et al., 2015</a></li>
+            <li><b>Seeing failures makes people verify.</b> Operators who saw an automated aid fail checked its advice more carefully afterwards. <a href="https://depositonce.tu-berlin.de/handle/11303/8827" target="_blank" rel="noopener">Bahner et al., 2008</a></li>
+            <li><b>Checking breeds doubt.</b> The more people re-checked, the less they trusted their own memory, even though it stayed just as accurate. <a href="https://dare.uva.nl/id/09781f10-f8d7-40f2-b33a-0fab9bbfe5bd" target="_blank" rel="noopener">van den Hout &amp; Kindt, 2003</a></li>
+          </ul>
+        </div>
       </details>
     </div>
   </section>
@@ -1227,18 +1264,20 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
     <p class="tk-close">Optimistic updates hide latency. Fast infrastructure removes it. If you can’t be fast, at least be honest.</p>
 
     <div class="tk-research">
-      <details class="tk-group">
-        <summary class="tk-research-title">Make it fast and move it closer</summary>
-        <ul>
-          <li><b>Find where the time goes.</b> The standard reference on profiling and tuning servers. <a href="https://www.brendangregg.com/systems-performance-2nd-edition-book.html" target="_blank" rel="noopener">Brendan Gregg, Systems Performance</a></li>
-          <li><b>Speed up the database.</b> A slow backend is often waiting on slow queries. A free guide to indexing them. <a href="https://use-the-index-luke.com/" target="_blank" rel="noopener">Markus Winand, Use The Index, Luke!</a></li>
-          <li><b>Know your numbers.</b> How long a memory read, a disk seek or a round trip across the world takes. <a href="https://colin-scott.github.io/personal_website/research/interactive_latency.html" target="_blank" rel="noopener">Latency numbers every programmer should know</a></li>
-          <li><b>Fix the slowest responses.</b> When a request touches many servers, rare slow ones slow down most requests. <a href="https://research.google/pubs/the-tail-at-scale/" target="_blank" rel="noopener">Dean &amp; Barroso, The Tail at Scale</a></li>
-          <li><b>You can’t beat the speed of light.</b> Why distance sets a floor on latency, however fast your code is. <a href="https://hpbn.co/primer-on-latency-and-bandwidth/" target="_blank" rel="noopener">Ilya Grigorik, High Performance Browser Networking</a></li>
-          <li><b>See how far away your users are.</b> Real round-trip times between cities around the world. <a href="https://wondernetwork.com/pings" target="_blank" rel="noopener">WonderNetwork global pings</a></li>
-          <li><b>Meet users at the edge.</b> Servers near users set up connections faster, even for requests that go on to yours. <a href="https://hpbn.co/transport-layer-security-tls/#early-termination" target="_blank" rel="noopener">Ilya Grigorik, Early Termination</a></li>
-          <li><b>Bring the data along.</b> Replication and its trade-offs, for when the database has to be close too. <a href="https://dataintensive.net/" target="_blank" rel="noopener">Martin Kleppmann, Designing Data-Intensive Applications</a></li>
-        </ul>
+      <details class="fold tk-group">
+        <summary>Make it fast and move it closer</summary>
+        <div class="fold-body">
+          <ul>
+            <li><b>Find where the time goes.</b> The standard reference on profiling and tuning servers. <a href="https://www.brendangregg.com/systems-performance-2nd-edition-book.html" target="_blank" rel="noopener">Brendan Gregg, Systems Performance</a></li>
+            <li><b>Speed up the database.</b> A slow backend is often waiting on slow queries. A free guide to indexing them. <a href="https://use-the-index-luke.com/" target="_blank" rel="noopener">Markus Winand, Use The Index, Luke!</a></li>
+            <li><b>Know your numbers.</b> How long a memory read, a disk seek or a round trip across the world takes. <a href="https://colin-scott.github.io/personal_website/research/interactive_latency.html" target="_blank" rel="noopener">Latency numbers every programmer should know</a></li>
+            <li><b>Fix the slowest responses.</b> When a request touches many servers, rare slow ones slow down most requests. <a href="https://research.google/pubs/the-tail-at-scale/" target="_blank" rel="noopener">Dean &amp; Barroso, The Tail at Scale</a></li>
+            <li><b>You can’t beat the speed of light.</b> Why distance sets a floor on latency, however fast your code is. <a href="https://hpbn.co/primer-on-latency-and-bandwidth/" target="_blank" rel="noopener">Ilya Grigorik, High Performance Browser Networking</a></li>
+            <li><b>See how far away your users are.</b> Real round-trip times between cities around the world. <a href="https://wondernetwork.com/pings" target="_blank" rel="noopener">WonderNetwork global pings</a></li>
+            <li><b>Meet users at the edge.</b> Servers near users set up connections faster, even for requests that go on to yours. <a href="https://hpbn.co/transport-layer-security-tls/#early-termination" target="_blank" rel="noopener">Ilya Grigorik, Early Termination</a></li>
+            <li><b>Bring the data along.</b> Replication and its trade-offs, for when the database has to be close too. <a href="https://dataintensive.net/" target="_blank" rel="noopener">Martin Kleppmann, Designing Data-Intensive Applications</a></li>
+          </ul>
+        </div>
       </details>
     </div>
   </section>
@@ -1260,19 +1299,21 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
     </div>
 
     <div class="tk-research">
-      <details class="tk-group">
-        <summary class="tk-research-title">Get the details right and make it smooth</summary>
-        <ul>
-          <li><b>Cancel what’s outdated.</b> Abort an in-flight request when the user moves the card again. <a href="https://developer.mozilla.org/en-US/docs/Web/API/AbortController" target="_blank" rel="noopener">MDN, AbortController</a></li>
-          <li><b>Ignore late answers.</b> Why an old response can overwrite a newer one, and the simple flag that prevents it. <a href="https://react.dev/learn/synchronizing-with-effects#fetching-data" target="_blank" rel="noopener">React docs, Fetching data</a></li>
-          <li><b>Make retries safe.</b> Idempotency keys, from the API that made them popular. <a href="https://stripe.com/blog/idempotency" target="_blank" rel="noopener">Stripe, Designing APIs with idempotency</a></li>
-          <li><b>Send where, not how.</b> “Put it 2nd in In Progress” is safe to repeat; “move it one column right” isn’t. <a href="https://developer.mozilla.org/en-US/docs/Glossary/Idempotent" target="_blank" rel="noopener">MDN, Idempotent</a></li>
-          <li><b>Don’t overwrite newer changes.</b> <code>ETag</code> and <code>If-Match</code> turn a silent clash into a clear error. <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Conditional_requests" target="_blank" rel="noopener">MDN, HTTP conditional requests</a></li>
-          <li><b>Animate layout changes.</b> The technique behind the sliding cards, fast even on slow devices. <a href="https://aerotwist.com/blog/flip-your-animations/" target="_blank" rel="noopener">Paul Lewis, FLIP Your Animations</a></li>
-          <li><b>Show what’s pending.</b> React’s <code>useTransition</code> gives you an <code>isPending</code> flag for exactly this. <a href="https://react.dev/reference/react/useTransition" target="_blank" rel="noopener">React docs, useTransition</a></li>
-          <li><b>Design the drop.</b> Drop indicators, drag handles and keyboard alternatives. <a href="https://atlassian.design/components/pragmatic-drag-and-drop/design-guidelines" target="_blank" rel="noopener">Atlassian, Pragmatic drag and drop</a></li>
-          <li><b>Respect reduced motion.</b> Tone animations down for people who ask their system for less motion. <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion" target="_blank" rel="noopener">MDN, prefers-reduced-motion</a></li>
-        </ul>
+      <details class="fold tk-group">
+        <summary>Get the details right and make it smooth</summary>
+        <div class="fold-body">
+          <ul>
+            <li><b>Cancel what’s outdated.</b> Abort an in-flight request when the user moves the card again. <a href="https://developer.mozilla.org/en-US/docs/Web/API/AbortController" target="_blank" rel="noopener">MDN, AbortController</a></li>
+            <li><b>Ignore late answers.</b> Why an old response can overwrite a newer one, and the simple flag that prevents it. <a href="https://react.dev/learn/synchronizing-with-effects#fetching-data" target="_blank" rel="noopener">React docs, Fetching data</a></li>
+            <li><b>Make retries safe.</b> Idempotency keys, from the API that made them popular. <a href="https://stripe.com/blog/idempotency" target="_blank" rel="noopener">Stripe, Designing APIs with idempotency</a></li>
+            <li><b>Send where, not how.</b> “Put it 2nd in In Progress” is safe to repeat; “move it one column right” isn’t. <a href="https://developer.mozilla.org/en-US/docs/Glossary/Idempotent" target="_blank" rel="noopener">MDN, Idempotent</a></li>
+            <li><b>Don’t overwrite newer changes.</b> <code>ETag</code> and <code>If-Match</code> turn a silent clash into a clear error. <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Conditional_requests" target="_blank" rel="noopener">MDN, HTTP conditional requests</a></li>
+            <li><b>Animate layout changes.</b> The technique behind the sliding cards, fast even on slow devices. <a href="https://aerotwist.com/blog/flip-your-animations/" target="_blank" rel="noopener">Paul Lewis, FLIP Your Animations</a></li>
+            <li><b>Show what’s pending.</b> React’s <code>useTransition</code> gives you an <code>isPending</code> flag for exactly this. <a href="https://react.dev/reference/react/useTransition" target="_blank" rel="noopener">React docs, useTransition</a></li>
+            <li><b>Design the drop.</b> Drop indicators, drag handles and keyboard alternatives. <a href="https://atlassian.design/components/pragmatic-drag-and-drop/design-guidelines" target="_blank" rel="noopener">Atlassian, Pragmatic drag and drop</a></li>
+            <li><b>Respect reduced motion.</b> Tone animations down for people who ask their system for less motion. <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion" target="_blank" rel="noopener">MDN, prefers-reduced-motion</a></li>
+          </ul>
+        </div>
       </details>
     </div>
   </section>
@@ -1294,15 +1335,17 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
     </div>
 
     <div class="tk-research">
-      <details class="tk-group">
-        <summary class="tk-research-title">Queue it right and know the limits</summary>
-        <ul>
-          <li><b>Retries stop with the app.</b> On the web, syncing after the page is closed needs the Background Sync API, which Safari and Firefox don’t support. <a href="https://developer.mozilla.org/en-US/docs/Web/API/Background_Synchronization_API" target="_blank" rel="noopener">MDN, Background Synchronization API</a></li>
-          <li><b>The system decides.</b> iOS only promises not to run your background task too early, not when it will run. <a href="https://developer.apple.com/documentation/backgroundtasks/bgtaskrequest/earliestbegindate" target="_blank" rel="noopener">Apple, earliestBeginDate</a></li>
-          <li><b>On the web, the queue can be evicted.</b> Browsers may delete a site’s stored data when space runs low, and Safari clears sites you haven’t used lately. <code>navigator.storage.persist()</code> asks to keep it. <a href="https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria" target="_blank" rel="noopener">MDN, Storage quotas and eviction criteria</a></li>
-          <li><b>Show what’s not synced.</b> Tell people what state their data is in, so switching devices holds no surprises. <a href="https://web.dev/articles/offline-ux-design-guidelines" target="_blank" rel="noopener">web.dev, Offline UX design guidelines</a></li>
-          <li><b>Make late syncs safe.</b> A change that syncs hours later, or twice, must not apply twice. <a href="https://stripe.com/blog/idempotency" target="_blank" rel="noopener">Stripe, Designing APIs with idempotency</a></li>
-        </ul>
+      <details class="fold tk-group">
+        <summary>Queue it right and know the limits</summary>
+        <div class="fold-body">
+          <ul>
+            <li><b>Retries stop with the app.</b> On the web, syncing after the page is closed needs the Background Sync API, which Safari and Firefox don’t support. <a href="https://developer.mozilla.org/en-US/docs/Web/API/Background_Synchronization_API" target="_blank" rel="noopener">MDN, Background Synchronization API</a></li>
+            <li><b>The system decides.</b> iOS only promises not to run your background task too early, not when it will run. <a href="https://developer.apple.com/documentation/backgroundtasks/bgtaskrequest/earliestbegindate" target="_blank" rel="noopener">Apple, earliestBeginDate</a></li>
+            <li><b>On the web, the queue can be evicted.</b> Browsers may delete a site’s stored data when space runs low, and Safari clears sites you haven’t used lately. <code>navigator.storage.persist()</code> asks to keep it. <a href="https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria" target="_blank" rel="noopener">MDN, Storage quotas and eviction criteria</a></li>
+            <li><b>Show what’s not synced.</b> Tell people what state their data is in, so switching devices holds no surprises. <a href="https://web.dev/articles/offline-ux-design-guidelines" target="_blank" rel="noopener">web.dev, Offline UX design guidelines</a></li>
+            <li><b>Make late syncs safe.</b> A change that syncs hours later, or twice, must not apply twice. <a href="https://stripe.com/blog/idempotency" target="_blank" rel="noopener">Stripe, Designing APIs with idempotency</a></li>
+          </ul>
+        </div>
       </details>
     </div>
   </section>
@@ -1767,7 +1810,8 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
       sub: 'Requests may arrive normally, but the server returns a 500 error. (Disk full, SRE is asleep, sorry 🤷‍♂️)' },
   ];
 
-  const VERDICT_WAIT = 'The result appears when the request finishes.'; // until a cell's result is in
+  // Until a cell's result is in: three dots.
+  const VERDICT_WAIT = '<span class="vdots" aria-hidden="true"><i></i><i></i><i></i></span>';
   const VERDICT = {
     success: {
       optimistic: ['good', 'It worked this time.', `The server confirmed the like, but the UI showed “Liked” ${sec(T.req + T.proc)} before it was saved.`],
@@ -1814,7 +1858,6 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
       { label: 'The server saves the like', ms: T.proc, run(c, at) {
         at(0, () => {
           c.arriveServer();
-          c.status('The server is saving the like…', 'info');
           c.timerTo(T.req, back);
         });
         at(T.proc - 250, () => c.serverOk());
@@ -1822,7 +1865,6 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
       { label: 'The confirmation travels back', ms: T.res, run(c, at) {
         at(0, () => {
           c.respond('200 OK', 'ok');
-          c.status('Saved. Confirmation is on its way.', 'good');
           c.timerTo(back, back + T.res);
         });
       } },
@@ -1830,7 +1872,6 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
         at(0, () => {
           c.responseArrived('ok');
           if (c.intent) { c.setLike('liked'); c.setCount(42); }
-          c.status('Done. Like confirmed.', 'good');
           c.renderTruth({ final: true });
         });
         at(600, () => c.verdict());
@@ -1848,13 +1889,10 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
         }
       } },
       { label: 'The user closes the tab', ms: 1300, run(c, at) {
-        at(0, () => { c.closeTab(); c.status('Tab closed. Request canceled.', 'bad'); });
+        at(0, () => c.closeTab());
       } },
       { label: 'Result', ms: 1100, run(c, at) {
-        at(0, () => {
-          c.status('The server never received the like.', 'bad');
-          c.renderTruth(c.intent ? { final: true, kind: 'ok', sym: '…', text: 'Stayed accurate' } : { final: true });
-        });
+        at(0, () => c.renderTruth(c.intent ? { final: true, kind: 'ok', sym: '…', text: 'Stayed accurate' } : { final: true }));
         at(500, () => c.verdict());
       } },
     ],
@@ -1863,7 +1901,7 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
       tapStep,
       { label: 'The request stalls', ms: 1500, run(c, at) {
         at(0, () => { c.send(.5, 1100); c.timerTo(0, 1100); });
-        at(1100, () => { c.stuckPacket(); c.status('Stalled in the network. No response.', 'warn'); });
+        at(1100, () => c.stuckPacket());
       } },
       { label: 'Still no response', ms: 2400, run(c, at) {
         at(0, () => c.timerTo(1100, T.timeout, 2300));
@@ -1872,7 +1910,6 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
       { label: 'The request times out', ms: 1300, run(c, at) {
         at(0, () => {
           c.timeoutPacket();
-          c.status(`Timed out after ${sec(T.timeout)}. The like wasn’t saved.`, 'bad');
           c.setLike('idle');
           if (c.intent) {
             c.showNote('Couldn’t reach the server. Try again later.', 'bad');
@@ -1893,7 +1930,6 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
       { label: 'The server fails to save', ms: T.proc, run(c, at) {
         at(0, () => {
           c.arriveServer();
-          c.status('The server is saving the like…', 'info');
           c.timerTo(T.req, back);
         });
         at(T.proc - 550, () => c.serverErr());
@@ -1901,14 +1937,12 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
       { label: 'The error travels back', ms: T.res, run(c, at) {
         at(0, () => {
           c.respond('500 Error', 'err');
-          c.status('Save failed. The server is sending an error.', 'bad');
           c.timerTo(back, back + T.res);
         });
       } },
       { label: 'Result', ms: 1300, run(c, at) {
         at(0, () => {
           c.responseArrived('err');
-          c.status('The server returned a 500. The like wasn’t saved.', 'bad');
           c.setLike('idle');
           if (c.intent) {
             c.showNote('Something went wrong. Please try again later.', 'bad');
@@ -1951,8 +1985,8 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
           <div class="node client"><div class="node-box">${ICON.browser}<span class="badge"></span></div><span class="node-label">Browser</span></div>
           <div class="wire"><div class="track"></div></div>
           <div class="node server"><div class="node-box">${ICON.server}<span class="spin"></span><span class="badge"></span></div><span class="node-label">Server</span></div>
+          <span class="timer"></span>
         </div>
-        <div class="net-foot"><span class="dot"></span><span class="stext">Waiting for a tap</span><span class="timer"></span></div>
       </div>
       <div class="truth">
         <div class="tcol"><span class="tk">User sees</span><span class="tv" data-k="ui"></span></div>
@@ -1994,7 +2028,7 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
       this.noteEl = q('.note'); this.noteIn = q('.note-in'); this.toastEl = q('.toast');
       this.dialogEl = q('.dialog'); this.closedEl = q('.closed');
       this.cli = q('.node.client'); this.srv = q('.node.server'); this.wire = q('.wire');
-      this.foot = q('.net-foot'); this.stext = q('.stext'); this.timerEl = q('.timer');
+      this.timerEl = q('.timer');
       this.truthEl = q('.truth'); this.verdictEl = q('.verdict'); this.vin = q('.vin');
       this.like = 'idle'; this.server = 'idle';
       this.pound = null; this.req = null; this.wobble = null;
@@ -2090,7 +2124,6 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
         this.setLike('liked');
         this.setCount(42);
       }
-      this.status('Sending the like…', 'info');
       this.timerTo(0, 0);
     }
     // Send the request; `stopAt` < 1 leaves it partway along the wire.
@@ -2210,10 +2243,6 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
       this.wire.classList.add('dead');
     }
 
-    status(text, kind = '') {
-      this.foot.dataset.kind = kind;
-      swap(this.stext, text);
-    }
     // Run the elapsed-time readout from `from` to `to` (scripted ms) over `dur` real ms.
     timerTo(from, to, dur = to - from) {
       cancelAnimationFrame(this.timerRaf);
