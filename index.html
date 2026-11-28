@@ -1046,13 +1046,13 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
   <header>
     <div class="eyebrow">UX pattern demo</div>
     <h1>Optimistic Update vs. Immediate Intent</h1>
-    <p class="lede">Both respond as soon as you tap, but an <b>optimistic update</b> shows the expected result and <b>lies to you</b> as long as that result isn't actually <i>persisted</i>. <b>Immediate intent</b> however shows what’s <b>actually happening</b> now and doesn't lie.</p>
+    <p class="lede">Both respond as soon as you tap, but an <b>optimistic update</b> shows the expected result and <b>lies to you</b> as long as that result isn’t actually <i>persisted</i>. <b>Immediate intent</b>, however, shows what’s <b>actually happening</b> now and doesn’t lie.</p>
     <details class="scope">
       <summary><span class="ps-more"><b>DISCLAIMER</b>: This applies to apps where the server behind a network is the source of truth</span></summary>
       <div class="scope-body">
-        <p>I'll carefully assume that most of the apps you use daily are centralized systems on the internet (Social networks, Shopping sites, YouTube/Neflix/etc.) where the server is the source of truth and this UX design pattern primarily applies to these kinds of apps.</p>
-        <p><a href="https://doi.org/10.1145/3359591.3359737" target="_blank" rel="noopener">Local-first</a> or offline apps don't suffer from failing/unreliable networks because their source of truth sits on the same device, there's no network and feedback can be provided instantaneously.</p>
-        <p>However, that doesn't necessarily mean that local-first is the solution, because it introduces its own set of trade-offs that would likely outweight any benefit.</p>
+        <p>I’ll carefully assume that most of the apps you use daily are centralized systems on the internet (social networks, shopping sites, YouTube/Netflix/etc.) where the server is the source of truth and this UX design pattern primarily applies to these kinds of apps.</p>
+        <p><a href="https://doi.org/10.1145/3359591.3359737" target="_blank" rel="noopener">Local-first</a> or offline apps don’t suffer from failing/unreliable networks because their source of truth sits on the same device: there’s no network, and feedback can be provided instantaneously.</p>
+        <p>However, that doesn’t necessarily mean that local-first is the solution, because it introduces its own set of trade-offs that would likely outweigh any benefit.</p>
       </div>
     </details>
   </header>
@@ -1070,7 +1070,7 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
     </div>
     <div class="approach">
       <h2>Immediate intent <span class="pill good">Good</span></h2>
-      <p>The UI never assumes, it always tells you what's <i>actually</i> going on.</p>
+      <p>The UI never assumes; it always tells you what’s <i>actually</i> going on.</p>
       <div class="seq">
         <span data-like="idle"></span><span class="arrow"></span><span data-like="pending"></span><span class="arrow"></span><span data-like="liked"></span>
       </div>
@@ -1090,7 +1090,7 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
       <span class="tk-icon" data-icon="brokenHeart" aria-hidden="true"></span>
       <div>
         <h2 class="tk-big" id="takeaway-1-title">Immediate intent can save lives!<a class="anchor" href="#takeaway-1" aria-label="Link to this takeaway">#</a></h2>
-        <p class="tk-sub">Picture a cloud-based medication tracker. You take your morning pill 💊, tap <b>Track Pill</b> and close the app. That evening, you open it again, and... <i>didn't I install this app to <b>help</b> me remember</i>?!</p>
+        <p class="tk-sub">Picture a cloud-based medication tracker. You take your morning pill 💊, tap <b>Track Pill</b> and close the app. That evening, you open it again, and... <i>didn’t I install this app to <b>help</b> me remember</i>?!</p>
       </div>
     </div>
 
@@ -1101,7 +1101,7 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
       <div class="tk-lane phone-lane" data-mode="intent"></div>
     </div>
 
-    <p class="tk-close">Unlike optimistic updates, immediate intent doesn't give you a false sense of safety.</p>
+    <p class="tk-close">Unlike optimistic updates, immediate intent doesn’t give you a false sense of safety.</p>
 
     <div class="tk-research">
       <details class="tk-group">
@@ -1161,7 +1161,7 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
       <div class="tk-lane rt-lane" data-mode="intent"></div>
     </div>
 
-    <p class="tk-close">Optimistic updates hide latency. Fast infrastructure removes it. If you can't be fast - at least be honest.</p>
+    <p class="tk-close">Optimistic updates hide latency. Fast infrastructure removes it. If you can’t be fast, at least be honest.</p>
 
     <div class="tk-research">
       <details class="tk-group">
@@ -1184,8 +1184,8 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
     <div class="tk-hero">
       <span class="tk-icon" data-icon="sparkles" aria-hidden="true"></span>
       <div>
-        <h2 class="tk-big" id="takeaway-4-title">We don't have to block interaction.<a class="anchor" href="#takeaway-4" aria-label="Link to this takeaway">#</a></h2>
-        <p class="tk-sub">There's no need to freeze the board to remain honest, just show the intent on the card and keep the position. If it fails, return the card to its last confirmed position and explain what happened.</p>
+        <h2 class="tk-big" id="takeaway-4-title">We don’t have to block interaction.<a class="anchor" href="#takeaway-4" aria-label="Link to this takeaway">#</a></h2>
+        <p class="tk-sub">There’s no need to freeze the board to remain honest: just show the intent on the card and keep the position. If it fails, return the card to its last confirmed position and explain what happened.</p>
       </div>
     </div>
 
@@ -1218,8 +1218,8 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
     <div class="tk-hero">
       <span class="tk-icon" data-icon="queue" aria-hidden="true"></span>
       <div>
-        <h2 class="tk-big" id="takeaway-5-title">Queue it, but don't be optimistic!<a class="anchor" href="#takeaway-5" aria-label="Link to this takeaway">#</a></h2>
-        <p class="tk-sub">It's a common misconception that a queue makes optimistic updates honest, as in: keep retrying, and the change syncs eventually. But the queue doesn't sync across devices. However, <b>combining queues and immediate intent</b> is actually even better.</p>
+        <h2 class="tk-big" id="takeaway-5-title">Queue it, but don’t be optimistic!<a class="anchor" href="#takeaway-5" aria-label="Link to this takeaway">#</a></h2>
+        <p class="tk-sub">It’s a common misconception that a queue makes optimistic updates honest, as in: keep retrying, and the change syncs eventually. But the queue doesn’t sync across devices. However, <b>combining queues and immediate intent</b> is actually even better.</p>
       </div>
     </div>
 
@@ -1234,10 +1234,10 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
       <details class="tk-group">
         <summary class="tk-research-title">Queue it right and know the limits</summary>
         <ul>
-          <li><b>Retries stop with the app.</b> On the web, syncing after the page is closed needs the Background Sync API, which Safari and Firefox don't support. <a href="https://developer.mozilla.org/en-US/docs/Web/API/Background_Synchronization_API" target="_blank" rel="noopener">MDN, Background Synchronization API</a></li>
+          <li><b>Retries stop with the app.</b> On the web, syncing after the page is closed needs the Background Sync API, which Safari and Firefox don’t support. <a href="https://developer.mozilla.org/en-US/docs/Web/API/Background_Synchronization_API" target="_blank" rel="noopener">MDN, Background Synchronization API</a></li>
           <li><b>The system decides.</b> iOS only promises not to run your background task too early, not when it will run. <a href="https://developer.apple.com/documentation/backgroundtasks/bgtaskrequest/earliestbegindate" target="_blank" rel="noopener">Apple, earliestBeginDate</a></li>
-          <li><b>On the web, the queue can be evicted.</b> Browsers may delete a site's stored data when space runs low, and Safari clears sites you haven't used lately. <code>navigator.storage.persist()</code> asks to keep it. <a href="https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria" target="_blank" rel="noopener">MDN, Storage quotas and eviction criteria</a></li>
-          <li><b>Show what's not synced.</b> Tell people what state their data is in, so switching devices holds no surprises. <a href="https://web.dev/articles/offline-ux-design-guidelines" target="_blank" rel="noopener">web.dev, Offline UX design guidelines</a></li>
+          <li><b>On the web, the queue can be evicted.</b> Browsers may delete a site’s stored data when space runs low, and Safari clears sites you haven’t used lately. <code>navigator.storage.persist()</code> asks to keep it. <a href="https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria" target="_blank" rel="noopener">MDN, Storage quotas and eviction criteria</a></li>
+          <li><b>Show what’s not synced.</b> Tell people what state their data is in, so switching devices holds no surprises. <a href="https://web.dev/articles/offline-ux-design-guidelines" target="_blank" rel="noopener">web.dev, Offline UX design guidelines</a></li>
           <li><b>Make late syncs safe.</b> A change that syncs hours later, or twice, must not apply twice. <a href="https://stripe.com/blog/idempotency" target="_blank" rel="noopener">Stripe, Designing APIs with idempotency</a></li>
         </ul>
       </details>
@@ -1255,12 +1255,12 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
       <button class="btn cta-share" type="button"><span data-icon="share" aria-hidden="true"></span><span class="cta-share-label">Share</span></button>
     </div>
     <div class="cta-more">
-      <p class="cta-sub">Know a good, harmless use case for optimistic updates?<br>Let's discuss it, I'm curious!</p>
+      <p class="cta-sub">Know a good, harmless use case for optimistic updates?<br>Let’s discuss it. I’m curious!</p>
       <div class="cta-actions">
         <a class="btn" href="https://github.com/romshark/ux-immediate-intent/issues/new?template=harmless-use-case.yml" target="_blank" rel="noopener"><span data-icon="issue" aria-hidden="true"></span>File an issue</a>
       </div>
       <details class="cta-sub cta-ps">
-        <summary>P.S. even dropping a "like", <span class="ps-more">is not harmless</span>.</summary>
+        <summary>P.S. Even dropping a “like” <span class="ps-more">is not harmless</span>.</summary>
         <div class="ps-body">
           <p class="ps-side">Receiving side</p>
           <ul>
@@ -1653,7 +1653,7 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
   const SCENARIOS = [
     // `anchor` is the section's URL fragment (#…); keep it stable so shared links keep working.
     { id: 'success', anchor: 'request-succeeds', title: 'The request succeeds',
-      sub: 'The happy path, where optimistic updates indeed <i>appear</i> to be faster. (Spoiler: they\'re lying.)' },
+      sub: 'The happy path, where optimistic updates indeed <i>appear</i> to be faster. (Spoiler: they’re lying.)' },
     { id: 'stuck', anchor: 'request-stalls', title: 'The request stalls in the network',
       sub: 'On a mobile network, the user could experience heavy packet loss. (FYI: the internet is <a href="https://queue.acm.org/detail.cfm?id=2655736" target="_blank" rel="noopener">inherently unreliable</a>)' },
     { id: 'cancel', anchor: 'user-leaves', title: 'The user leaves during the request',
@@ -2541,7 +2541,7 @@ details.scope > summary { display: inline-block; } /* focus ring and hit area hu
   // RouteLane.fit() reserves room for the tallest of each.
   const RT_TEXT = {
     start: 'You tap Like.',
-    retrying: 'Even when things go wrong automatic retries with backoff will likely fix it.',
+    retrying: 'Even when things go wrong, automatic retries with backoff will likely fix it.',
     liked: (r) => `It shows “Liked” at once. The request still has ${r.km} km to go.`,
     backend: (r) => (r.fails
       ? `A ${r.speed} backend works on it for ${r.backend} ms, then fails.`
