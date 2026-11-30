@@ -1144,6 +1144,7 @@ h1 {
 .ft-like .h-dots { fill: url(#ft-dots); opacity: 0; }
 .ft-mono .ft-like .h-dots { opacity: var(--unsure); }
 #ft-dots circle { fill: var(--warn); }
+.svg-defs { position: absolute; width: 0; height: 0; overflow: hidden; } /* patterns for other SVGs to use */
 @media (max-width: 760px) { .ft-try-body { grid-template-columns: minmax(0, 1fr); grid-template-areas: "main" "code"; } }
 @media (max-width: 560px) { .ft-try-controls { grid-template-columns: minmax(0, 1fr); } }
 @media (pointer: coarse) { .ft-seg label { padding: 11px 14px; } } /* 44px targets */
@@ -1977,9 +1978,12 @@ h1 {
     { opacity: 1, transform: 'translate(6px,8px) scale(1)', offset: .7 },
     { opacity: 0, transform: 'translate(14px,18px) scale(1)' },
   ];
+  // With reduced motion, the pointer doesn't move: it fades in where it clicks, and out again.
+  const CURSOR_SHOW = [{ opacity: 0 }, { opacity: 1 }];
+  const CURSOR_FADE = [{ opacity: 1 }, { opacity: 1, offset: .35 }, { opacity: 0 }];
   // Bring the pointer in over a Like button…
-  const pointerIn = (cursor) =>
-    cursor.animate(CURSOR_IN, { duration: 450, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
+  const pointerIn = (cursor, reduced = false) =>
+    cursor.animate(reduced ? CURSOR_SHOW : CURSOR_IN, { duration: 450, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
   // …and click it: the pointer presses and drifts off, the button gives a little, and a ripple
   // spreads behind its heart (in `fx`, the heart's box). To click again `nextMs` later, the
   // pointer stays: it presses, eases off a little, and comes back just in time.
@@ -1998,21 +2002,24 @@ h1 {
       { ...p(0, 0), offset: 1 }, // and back for the next click
     ];
   }
-  // The button under a press: it gives a little, and a ripple spreads behind its heart.
-  function pressWith(btn, fx) {
-    btn.animate(
+  // The button under a press: it gives a little, and a ripple spreads behind its heart. With
+  // `reduced` motion, the button holds still and the ripple only fades, without spreading.
+  function pressWith(btn, fx, reduced = false) {
+    if (!reduced) btn.animate(
       [{ transform: 'scale(1)' }, { transform: 'scale(.93)', offset: .35 }, { transform: 'scale(1)' }],
       { duration: 300, easing: 'ease-out' });
     const r = document.createElement('span');
     r.className = 'ripple';
     fx.appendChild(r);
+    const at = (s) => `translate(-50%,-50%) scale(${s})`;
     r.animate(
-      [{ transform: 'translate(-50%,-50%) scale(.3)', opacity: .35 }, { transform: 'translate(-50%,-50%) scale(1.5)', opacity: 0 }],
+      [{ transform: at(reduced ? 1 : .3), opacity: reduced ? .3 : .35 }, { transform: at(reduced ? 1 : 1.5), opacity: 0 }],
       { duration: 520, easing: 'ease-out' }).onfinish = () => r.remove();
   }
-  function clickWith(cursor, btn, fx, nextMs = 0) {
-    pressWith(btn, fx);
-    if (nextMs >= 450) cursor.animate(cursorBetween(nextMs), { duration: nextMs, fill: 'forwards' });
+  function clickWith(cursor, btn, fx, nextMs = 0, reduced = false) {
+    pressWith(btn, fx, reduced);
+    if (reduced) { if (!nextMs) cursor.animate(CURSOR_FADE, { duration: 1000, fill: 'forwards' }); } // to click again, it just stays
+    else if (nextMs >= 450) cursor.animate(cursorBetween(nextMs), { duration: nextMs, fill: 'forwards' });
     else if (nextMs) cursor.animate(CURSOR_PRESS, { duration: 350, easing: 'ease-out', fill: 'forwards' });
     else cursor.animate(CURSOR_TAP, { duration: 1000, easing: 'ease-out', fill: 'forwards' });
   }
@@ -3676,11 +3683,18 @@ h1 {
     return seg ? blend(seg, t) : { idle: 1, pend: 0, done: 0, unpend: 0 };
   }
 
+  // The hearts in the boxes and the playground: they can also fill with dots (see .ft-mono), from
+  // one pattern on the page.
+  const FT_HEART_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="h-fill" d="${HEART_D}"/>` +
+    `<path class="h-dots" d="${HEART_D}"/><path class="h-stroke" d="${HEART_D}"/></svg>`;
+  document.body.insertAdjacentHTML('beforeend', '<svg class="svg-defs" aria-hidden="true"><defs>' +
+    '<pattern id="ft-dots" width="3.2" height="3.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
+    '<circle cx="1.6" cy="1.6" r=".85"/></pattern></defs></svg>');
   const ftBoxHTML = (b) => `
     <div class="ft-box">
       <div class="ft-head"><span class="ft-kind">${b.kind}</span><span class="ft-ms">${b.head ?? `${b.clicks[0].answer} ms`}</span></div>
       <div class="ft-ui" aria-hidden="true"><span class="ft-tap"><span class="ft-like">
-        <span class="ft-heart-wrap"><span class="ft-ring"></span><span class="ft-heart">${heartSvg}</span></span>
+        <span class="ft-heart-wrap"><span class="ft-ring"></span><span class="ft-heart">${FT_HEART_SVG}</span></span>
         <span class="ft-label"><span>Like</span><span>Liked</span></span>
       </span><span class="cursor">${ICON.cursor}</span></span></div>
       <p class="ft-msg">${b.clicks.filter((c) => c.error).map((c) => `${ICON.warn}<span>${c.error}</span>`).join('')}</p>
@@ -3731,9 +3745,17 @@ h1 {
     { label: 'Likes, failures and second thoughts', get ms() { return FT_CLICK + ftRunMs() + 300; },
       run(l, at) { l.script(at); } },
   ];
+  // Reduced motion (on if the system asks for it) and colorblind, as in the playground: see ftDraw()
+  // and .ft-mono.
+  let ftReduced = REDUCED_MOTION, ftMono = false;
+  const FT_REDUCED = { ...FT, reduced: true };
   const FT_PLAYER = {
     simple: true,
-    switches: [{ label: 'Slow motion', get: () => ftSlow, set: (on) => { ftSlow = on; } }],
+    switches: [
+      { label: 'Slow motion', get: () => ftSlow, set: (on) => { ftSlow = on; } },
+      { label: 'Reduced motion', get: () => ftReduced, set: (on) => { ftReduced = on; } },
+      { label: 'Colorblind', get: () => ftMono, set: (on) => { ftMono = on; } },
+    ],
   };
 
   class FlickerFreeLane {
@@ -3749,6 +3771,9 @@ h1 {
       this.body.innerHTML = `
         <div class="ft-top"><span class="ft-clock">${ICON.clock}<span><span class="ft-t">0</span><small>ms</small></span></span></div>
         <div class="ft-grid">${FT_BOXES.map(ftBoxHTML).join('')}</div>`;
+      const grid = this.body.querySelector('.ft-grid'); // not the body: as display: contents, it can't take a filter
+      grid.classList.toggle('ft-reduced', ftReduced);
+      grid.classList.toggle('ft-mono', ftMono);
       this.clock = this.body.querySelector('.ft-t');
       this.boxes = [...this.body.querySelectorAll('.ft-box')].map((el, i) => ({
         ...FT_BOXES[i], ...ftScript(FT_BOXES[i]), el, lw: ftLabelWidths(el),
@@ -3760,19 +3785,19 @@ h1 {
     // The pointers come in, one over each Like, and click all at once, which starts the clock.
     // Then each one clicks again when its box says so (see FT_STAY).
     script(at) {
-      at(0, () => this.boxes.forEach((b) => pointerIn(b.cursor)));
+      at(0, () => this.boxes.forEach((b) => pointerIn(b.cursor, ftReduced)));
       at(FT_CLICK, () => {
         for (const b of this.boxes) {
           const again = b.clicks[1] && ftRealMs(b.clicks[1].at);
-          clickWith(b.cursor, b.chip, b.fx, again !== undefined && again <= FT_STAY ? again : 0);
+          clickWith(b.cursor, b.chip, b.fx, again !== undefined && again <= FT_STAY ? again : 0, ftReduced);
         }
         this.play();
       });
       for (const b of this.boxes) {
         for (const c of b.clicks.slice(1)) {
           const ms = FT_CLICK + ftRealMs(c.at);
-          if (ftRealMs(c.at) > FT_STAY) at(ms - 450, () => pointerIn(b.cursor));
-          at(ms, () => clickWith(b.cursor, b.chip, b.fx));
+          if (ftRealMs(c.at) > FT_STAY) at(ms - 450, () => pointerIn(b.cursor, ftReduced));
+          at(ms, () => clickWith(b.cursor, b.chip, b.fx, 0, ftReduced));
         }
       }
     }
@@ -3791,7 +3816,7 @@ h1 {
     // Show every box as it is `t` ms after the tap.
     setTime(t) {
       this.clock.textContent = String(Math.round(t));
-      for (const b of this.boxes) ftDraw(b, t);
+      for (const b of this.boxes) ftDraw(b, t, ftReduced ? FT_REDUCED : FT);
     }
   }
 
@@ -3851,10 +3876,6 @@ h1 {
   (function ftTry() {
     const root = document.querySelector('.ft-try');
     if (!root) return;
-    // its heart can also be filled with dots, for an answer that never came when color is off (see .ft-mono)
-    const dottedHeartSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><defs><pattern id="ft-dots" width="3.2" height="3.2" ' +
-      `patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="1.6" cy="1.6" r=".85"/></pattern></defs>` +
-      `<path class="h-fill" d="${HEART_D}"/><path class="h-dots" d="${HEART_D}"/><path class="h-stroke" d="${HEART_D}"/></svg>`;
     const KNOBS = [ // [setting, label, min, max, step, default]
       ['answer', 'Server response', 0, 3000, 10, 400],
       ['hold', 'Intent delay', 0, 500, 10, FT.hold],
@@ -3868,7 +3889,7 @@ h1 {
       <span class="ft-clock">${ICON.clock}<span><span class="ft-t">0</span><small>ms</small></span></span>
       <div class="ft-box ft-try-box">
         <div class="ft-ui"><button class="ft-like ft-try-like" type="button" aria-label="Like" aria-describedby="ft-try-hint">
-          <span class="ft-heart-wrap"><span class="ft-ring"></span><span class="ft-heart">${dottedHeartSvg}</span></span>
+          <span class="ft-heart-wrap"><span class="ft-ring"></span><span class="ft-heart">${FT_HEART_SVG}</span></span>
           <span class="ft-label" aria-hidden="true"><span>Like</span><span>Liked</span></span>
         </button></div>
         <p class="ft-msg">${ICON.warn}<span>Please try again later.</span></p>
@@ -3947,7 +3968,7 @@ h1 {
       P = s.P;
       clicks.push({ at: now, answer: now + P.answer, error: s.error, lost: s.lost, unlike: unlikeNext() });
       end = now + P.answer + Math.max(P.settle, P.pop, P.ring) + 50;
-      if (!P.reduced) pressWith(btn, fx); // no squish or ripple with reduced motion
+      pressWith(btn, fx, P.reduced);
       cancelAnimationFrame(raf);
       last = performance.now();
       const tick = (ts) => {
