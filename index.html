@@ -283,7 +283,7 @@ h1 {
 .like[data-state="pending"] { background: var(--pend-soft); border-color: var(--pend-soft); color: var(--ink-2); }
 .like[data-state="liked"] { background: var(--red-soft); border-color: var(--red-soft); color: var(--red-ink); }
 .like.static { cursor: default; }
-.label { display: inline-block; min-width: 4em; }
+.label { display: inline-block; overflow: hidden; white-space: nowrap; } /* as wide as it reads; swap() eases a change */
 
 .heart-wrap { position: relative; width: 22px; height: 22px; flex: none; }
 .heart { display: block; width: 100%; height: 100%; }
@@ -979,10 +979,9 @@ h1 {
 .tk-example + .tk-example { margin-top: 40px; }
 .cx-lanes { grid-template-columns: minmax(0, 34rem); }
 .cx-lane, .tg-lane { position: relative; align-items: stretch; gap: 12px; } /* 12px: the post and its network view join */
-.cx-lane .label, .tg-lane .label { min-width: 4.9em; } /* fits Unliking… */
 .cx-lane .p-cursor, .tg-lane .p-cursor { z-index: 6; }
 .note.warn { color: var(--warn); } /* the app can't tell what the server has */
-.like.unsure { background: var(--warn-soft); border-color: var(--warn-soft); color: var(--warn); } /* nor the button, still Unliking… */
+.like.unsure { background: var(--warn-soft); border-color: var(--warn-soft); color: var(--warn); } /* nor the button, still waiting */
 .like.unsure .h-fill { fill: var(--warn); }
 .like.unsure .h-stroke { stroke: var(--warn); }
 /* the page reloading, over the post: dimmed and blurred behind a spinning Reloading… */
@@ -1005,7 +1004,7 @@ h1 {
 /* takeaway “Inform without distracting” (#takeaway-animation): likes answered at different
    speeds, failing, or taken back, in one lane. Every chip is drawn from the time since the
    first click (see FlickerFreeLane), through the custom properties set on its box: --w-idle,
-   --w-pend, --w-done, --w-unpend weigh its four states (Like, Liking…, Liked, Unliking…; they
+   --w-pend, --w-done, --w-unpend weigh its four states (not liked, a like on its way, liked, an unlike on its way; they
    add up to 1), --pmix is the waiting share of what isn't done yet, --fill how much of the
    heart is filled and --fmix how much of that fill is red. No transitions: the clock drives
    every frame. */
@@ -1020,8 +1019,8 @@ h1 {
   display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 10px;
   min-width: 0; padding: 12px; border-radius: 12px;
   background: var(--surface); border: 1px solid var(--border);
-  --w-idle: 1; --w-pend: 0; --w-done: 0; --w-unpend: 0; --pmix: 0; --fill: 0; --fmix: 0; --hs: 1;
-  --ring-s: .2; --ring-o: 0; --ring-w: 7px; --err: 0;
+  --w-idle: 1; --w-pend: 0; --w-done: 0; --w-unpend: 0; --t-like: 1; --t-liked: 0; --pmix: 0; --fill: 0; --fmix: 0; --hs: 1;
+  --ring-s: .2; --ring-o: 0; --ring-w: 7px; --err: 0; --unsure: 0;
 }
 .ft-head { display: flex; flex-direction: column; gap: 2px; }
 .ft-kind { font-size: .75rem; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
@@ -1034,6 +1033,7 @@ h1 {
   opacity: var(--err); transform: translateY(calc((1 - var(--err)) * -4px));
 }
 .ft-msg svg { flex: none; width: 14px; height: 14px; margin-top: .2em; }
+.ft-msg.warn { color: var(--warn); }
 .ft-tap { position: relative; display: inline-flex; } /* the chip and its pointer */
 .ft-tap .cursor { left: calc(1.3125em - 2px); top: calc(50% - 2px); } /* its tip (3, 2) on the heart */
 /* the like chip (see .like), sized in em so it can shrink on small screens */
@@ -1041,9 +1041,10 @@ h1 {
   position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: .45em;
   height: 2.25em; padding: 0 .875em 0 .625em; border: 1px solid; border-radius: 999px;
   font-weight: 600; line-height: 1; white-space: nowrap; user-select: none;
-  background: color-mix(in oklab, var(--red-soft) calc(var(--w-done) * 100%), color-mix(in oklab, var(--pend-soft) calc(var(--pmix) * 100%), var(--surface)));
-  border-color: color-mix(in oklab, var(--red-soft) calc(var(--w-done) * 100%), color-mix(in oklab, var(--pend-soft) calc(var(--pmix) * 100%), var(--border)));
-  color: color-mix(in oklab, var(--red-ink) calc(var(--w-done) * 100%), var(--ink-2));
+  /* the warning's yellow on top (--unsure), once the app has given up waiting for an answer */
+  background: color-mix(in oklab, var(--warn-soft) calc(var(--unsure) * 100%), color-mix(in oklab, var(--red-soft) calc(var(--w-done) * 100%), color-mix(in oklab, var(--pend-soft) calc(var(--pmix) * 100%), var(--surface))));
+  border-color: color-mix(in oklab, var(--warn-soft) calc(var(--unsure) * 100%), color-mix(in oklab, var(--red-soft) calc(var(--w-done) * 100%), color-mix(in oklab, var(--pend-soft) calc(var(--pmix) * 100%), var(--border))));
+  color: color-mix(in oklab, var(--warn) calc(var(--unsure) * 100%), color-mix(in oklab, var(--red-ink) calc(var(--w-done) * 100%), var(--ink-2)));
 }
 .ft-heart-wrap { position: relative; width: 1.375em; height: 1.375em; flex: none; }
 .ft-heart { display: block; width: 100%; height: 100%; transform: scale(var(--hs)); }
@@ -1051,20 +1052,18 @@ h1 {
 .ft-like .h-fill, .ft-like .h-stroke { transition: none; }
 .ft-like .h-fill {
   opacity: var(--fill); transform: scale(calc(.4 + .6 * var(--fill)));
-  fill: color-mix(in oklab, var(--red) calc(var(--fmix) * 100%), var(--pend));
+  fill: color-mix(in oklab, var(--warn) calc(var(--unsure) * 100%), color-mix(in oklab, var(--red) calc(var(--fmix) * 100%), var(--pend)));
 }
-.ft-like .h-stroke { stroke: color-mix(in oklab, var(--red) calc(var(--w-done) * 100%), color-mix(in oklab, var(--pend) calc(var(--pmix) * 100%), var(--ink-2))); }
+.ft-like .h-stroke { stroke: color-mix(in oklab, var(--warn) calc(var(--unsure) * 100%), color-mix(in oklab, var(--red) calc(var(--w-done) * 100%), color-mix(in oklab, var(--pend) calc(var(--pmix) * 100%), var(--ink-2)))); }
 .ft-ring { position: absolute; left: 50%; top: 50%; z-index: -1; border-radius: 50%; pointer-events: none; }
 .ft-ring { width: 1.75em; height: 1.75em; border: var(--ring-w) solid var(--red); opacity: var(--ring-o); transform: translate(-50%, -50%) scale(var(--ring-s)); }
-/* Like, Liking…, Liked and Unliking… in one spot; the chip keeps the widest's width. A word shows only
+/* Like and Liked in one spot, weighed by --t-like and --t-liked (see ftDraw). A word shows only
    while its state holds over half the weight (opacity clamps below 0), so one fades out before
    the next fades in and they never overlap, as with swap(). */
-.ft-label { display: inline-grid; }
-.ft-label > span { grid-area: 1 / 1; }
-.ft-label > :nth-child(1) { opacity: calc(var(--w-idle) * 2 - 1); }
-.ft-label > :nth-child(2) { opacity: calc(var(--w-pend) * 2 - 1); }
-.ft-label > :nth-child(3) { opacity: calc(var(--w-done) * 2 - 1); }
-.ft-label > :nth-child(4) { opacity: calc(var(--w-unpend) * 2 - 1); }
+.ft-label { display: inline-grid; width: var(--lw, auto); } /* --lw: see ftDraw() */
+.ft-label > span { grid-area: 1 / 1; justify-self: start; white-space: nowrap; }
+.ft-label > :nth-child(1) { opacity: calc(var(--t-like) * 2 - 1); }
+.ft-label > :nth-child(2) { opacity: calc(var(--t-liked) * 2 - 1); }
 /* how it's done: the code, under the demo. Highlighted by hand: comments in <i>, selectors,
    properties, values and strings in spans (.sel, .prop, .val, .str), key values in <b>. Only the
    part that matters shows at first; .tk-code-more shows the rest (its aria-controls). */
@@ -1097,13 +1096,51 @@ h1 {
 .tk-code .val { color: var(--code-val); }
 .tk-code .str { color: var(--code-str); }
 @media (max-width: 760px) { .ft-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* its playground: one Like, every timing up to you */
+.ft-try { margin-top: 24px; padding: 16px 18px 18px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border); }
+.ft-try-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.ft-try-title { margin: 0; font-size: 1.0625rem; font-weight: 700; }
+/* the code on the left, the button and its settings on the right (first, when stacked) */
+.ft-try-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "code main"; gap: 16px 20px; align-items: start; }
+.ft-try-main { grid-area: main; display: grid; gap: 16px; min-width: 0; }
+.ft-try-body > .tk-code { grid-area: code; max-width: none; margin: 0; }
+.ft-try-stage {
+  display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px;
+  border-radius: 12px; background: var(--surface); border: 1px solid var(--border);
+}
+.ft-try-stage .ft-clock { align-self: flex-start; font-size: 1.5rem; }
+.ft-try-box { display: flex; flex-direction: column; align-items: center; gap: 8px; grid-row: auto; padding: 4px 0 0; border: 0; background: none; }
+.ft-try-like { margin: 0; font-family: inherit; font-size: 1.125rem; text-align: start; cursor: pointer; -webkit-tap-highlight-color: transparent; } /* a button centers its text */
+.ft-try-like:focus-visible { outline: 2px solid var(--info); outline-offset: 3px; }
+.ft-try-hint { margin: 0; font-size: .875rem; color: var(--ink-3); text-align: center; text-wrap: balance; }
+.ft-try-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 20px; margin: 0; }
+.ft-try-controls > .ft-wide { grid-column: 1 / -1; }
+.ft-try-modes { display: flex; flex-wrap: wrap; gap: 14px 28px; } /* side by side while they fit */
+.ft-knob { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 2px 12px; }
+.ft-knob label { font-size: .9375rem; color: var(--ink-2); }
+.ft-knob output { font: 600 .875rem/1.4 var(--mono); font-variant-numeric: tabular-nums; color: var(--ink); }
+.ft-knob input { grid-column: 1 / -1; width: 100%; margin: 6px 0 0; accent-color: var(--ink); }
+.ft-seg { min-width: 0; margin: 0; padding: 0; border: 0; }
+.ft-seg legend { float: left; width: 100%; margin: 0 0 6px; padding: 0; font-size: .9375rem; color: var(--ink-2); }
+/* the pills in a row of their own, so the fieldset is as wide as its widest line, not as its legend and pills together */
+.ft-pills { clear: left; display: flex; flex-wrap: wrap; gap: 6px; }
+.ft-seg label {
+  position: relative; padding: 6px 12px; border-radius: 999px; cursor: pointer;
+  font-size: .875rem; font-weight: 600; color: var(--ink-2); background: var(--surface); border: 1px solid var(--border);
+}
+.ft-seg input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; } /* the pill is the radio */
+.ft-seg label:has(input:checked) { color: var(--bg); background: var(--ink); border-color: var(--ink); }
+.ft-seg label:has(input:focus-visible) { outline: 2px solid var(--info); outline-offset: 2px; }
+@media (max-width: 760px) { .ft-try-body { grid-template-columns: minmax(0, 1fr); grid-template-areas: "main" "code"; } }
+@media (max-width: 560px) { .ft-try-controls { grid-template-columns: minmax(0, 1fr); } }
+@media (pointer: coarse) { .ft-seg label { padding: 11px 14px; } } /* 44px targets */
 @media (max-width: 420px) {
   .ft-grid { gap: 10px; }
   .ft-box { padding: 10px; }
   .ft-tap { font-size: .875rem; }
   .ft-clock { font-size: 1.5rem; }
 }
-@media (max-width: 340px) { /* the widest label, Unliking…, still fits two boxes side by side */
+@media (max-width: 340px) { /* the widest label still fits two boxes side by side */
   .ft-tap { font-size: .75rem; }
 }
 
@@ -1542,29 +1579,40 @@ h1 {
       <div class="tk-lane ft-lane" data-mode="intent"></div>
     </div>
 
-    <figure class="tk-code">
-      <figcaption>CSS</figcaption>
-      <pre tabindex="0"><code><i>/* The button has aria-busy="true" while its request
+    <section class="ft-try" aria-labelledby="ft-try-title">
+      <div class="ft-try-head">
+        <h3 class="ft-try-title" id="ft-try-title">Try it yourself</h3>
+        <button class="btn ft-try-reset" type="reset" form="ft-try-form">Reset</button>
+      </div>
+      <div class="ft-try-body">
+        <div class="ft-try-main">
+          <div class="ft-try-stage"></div>
+          <form class="ft-try-controls" id="ft-try-form"></form>
+        </div>
+        <figure class="tk-code">
+          <figcaption>CSS</figcaption>
+          <pre tabindex="0"><code><i>/* The button has aria-busy="true" while its request
    is in flight, and the class liked once it’s saved. */</i>
 
-<i>/* “Liking…”: hidden until it’s needed. When the
-   answer comes, it fades out from wherever it has
-   got to, as transitions start from the current value. */</i>
-<span class="sel">.like .liking</span> {
+<i>/* The intent (a grey heart): hidden until it’s needed.
+   When the answer comes, it fades out from wherever it
+   has got to, as transitions start from the current
+   value. */</i>
+<span class="sel">.like .intent</span> {
   <span class="prop">opacity</span>: <span class="val">0</span>;
-  <span class="prop">transition</span>: <span class="val">opacity .2s</span>;
+  <span class="prop">transition</span>: <span class="val">opacity <span data-ms="settle">.3s</span></span>;
 }
 
-<i>/* Waiting: hold it back for 100 ms,
+<i>/* Waiting: hold it back for <span data-ms-text="hold">100 ms</span>,
    then fade it in gently */</i>
-<span class="sel">.like[aria-busy=<span class="str">"true"</span>] .liking</span> {
+<span class="sel">.like[aria-busy=<span class="str">"true"</span>] .intent</span> {
   <span class="prop">opacity</span>: <span class="val">1</span>;
-  <span class="prop">transition</span>: <span class="val">opacity</span> <b>.25s ease-in-out .1s</b>;
+  <span class="prop">transition</span>: <span class="val">opacity</span> <b><span data-ms="fade">.25s</span> ease-in-out <span data-ms="hold">.1s</span></b>;
 }
 
-<i>/* Loop only on waits over a second */</i>
+<i>/* Loop only on waits over <span data-ms-text="loop">400 ms</span> */</i>
 <span class="sel">.like[aria-busy=<span class="str">"true"</span>] .heart</span> {
-  <span class="prop">animation</span>: <span class="val">beat 1.1s</span> <b>1s</b> <span class="val">infinite</span>;
+  <span class="prop">animation</span>: <span class="val">beat 1.1s</span> <b><span data-ms="loop">.4s</span></b> <span class="val">infinite</span>;
 }<span id="ft-code-more" hidden>
 
 <i>/* Liked: the heart pops and a ring bursts out of it, once */</i>
@@ -1595,8 +1643,11 @@ h1 {
   <span class="sel">from</span> { <span class="prop">transform</span>: <span class="val">scale(.2)</span>; <span class="prop">opacity</span>: <span class="val">.9</span>; <span class="prop">border-width</span>: <span class="val">7px</span>; }
   <span class="sel">to</span> { <span class="prop">transform</span>: <span class="val">scale(1.7)</span>; <span class="prop">opacity</span>: <span class="val">0</span>; <span class="prop">border-width</span>: <span class="val">1px</span>; }
 }</span></code></pre>
-      <button class="tk-code-more" type="button" aria-expanded="false" aria-controls="ft-code-more"><span class="tk-code-more-t">Show all CSS</span></button>
-    </figure>
+          <button class="tk-code-more" type="button" aria-expanded="false" aria-controls="ft-code-more"><span class="tk-code-more-t">Show all CSS</span></button>
+        </figure>
+      </div>
+    </section>
+
 
     <div class="tk-research">
       <details class="fold tk-group">
@@ -1810,7 +1861,7 @@ h1 {
   const T = { req: 2000, proc: 1000, res: 1500, timeout: 6000 };
   const sec = (ms) => `${+(ms / 1000).toFixed(1)} seconds`;
 
-  const LABEL = { idle: 'Like', pending: 'Liking…', liked: 'Liked' };
+  const LABEL = { idle: 'Like', pending: 'Like', liked: 'Liked' }; // pending: the heart says it, not the text
   const CLAIM = { idle: 'Not liked', pending: 'Sending', liked: 'Liked' };
 
   // Sequence arrow; `dotted` marks a step that only happens on failure.
@@ -1929,7 +1980,8 @@ h1 {
       { ...p(0, 0), offset: 1 }, // and back for the next click
     ];
   }
-  function clickWith(cursor, btn, fx, nextMs = 0) {
+  // The button under a press: it gives a little, and a ripple spreads behind its heart.
+  function pressWith(btn, fx) {
     btn.animate(
       [{ transform: 'scale(1)' }, { transform: 'scale(.93)', offset: .35 }, { transform: 'scale(1)' }],
       { duration: 300, easing: 'ease-out' });
@@ -1939,6 +1991,9 @@ h1 {
     r.animate(
       [{ transform: 'translate(-50%,-50%) scale(.3)', opacity: .35 }, { transform: 'translate(-50%,-50%) scale(1.5)', opacity: 0 }],
       { duration: 520, easing: 'ease-out' }).onfinish = () => r.remove();
+  }
+  function clickWith(cursor, btn, fx, nextMs = 0) {
+    pressWith(btn, fx);
     if (nextMs >= 450) cursor.animate(cursorBetween(nextMs), { duration: nextMs, fill: 'forwards' });
     else if (nextMs) cursor.animate(CURSOR_PRESS, { duration: 350, easing: 'ease-out', fill: 'forwards' });
     else cursor.animate(CURSOR_TAP, { duration: 1000, easing: 'ease-out', fill: 'forwards' });
@@ -2165,7 +2220,9 @@ h1 {
     }
   }
 
-  // Crossfade an element's content (text or HTML) with a small vertical slide.
+  // Crossfade an element's content (text or HTML) with a small vertical slide. A like button's
+  // label (.label) also eases its width to the new text's, so the button grows or shrinks to fit
+  // instead of jumping (and nothing next to it jumps either).
   function swap(el, content, html = false, animate = true) {
     if (el._val === content) return;
     el._val = content;
@@ -2178,7 +2235,12 @@ h1 {
       { duration: 130, easing: 'ease-in', fill: 'forwards' });
     el._anim = out;
     out.onfinish = () => {
+      const fit = el.classList.contains('label'), w0 = fit && el.getBoundingClientRect().width;
       apply();
+      if (fit) {
+        const w1 = el.getBoundingClientRect().width;
+        if (Math.abs(w1 - w0) > .5) el.animate([{ width: `${w0}px` }, { width: `${w1}px` }], { duration: 220, easing: 'ease-out' });
+      }
       const inn = el.animate(
         [{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'translateY(0)' }],
         { duration: 220, easing: 'ease-out' });
@@ -2218,7 +2280,7 @@ h1 {
     },
     error: {
       optimistic: ['bad', 'False, then reversed.', `The heart turned red, then reverted ${sec(T.req + T.proc + T.res)} later. It looked as if the app removed the like.`],
-      intent: ['good', 'Clear and accurate.', 'Going from “Liking…” to “not saved” feels natural. The user never saw a like that didn’t exist.'],
+      intent: ['good', 'Clear and accurate.', 'Going from a beating grey heart to “not saved” feels natural. The user never saw a like that didn’t exist.'],
     },
   };
 
@@ -2492,7 +2554,7 @@ h1 {
     cursorIn() { pointerIn(this.cursorEl); }
     tap() { clickWith(this.cursorEl, this.btn, this.fx); }
 
-    // The pointer's press, and the UI's reaction: Liked right away, or Liking… until confirmed.
+    // The pointer's press, and the UI's reaction: Liked right away, or a grey, beating heart until confirmed.
     tapLike() {
       this.tap();
       if (this.intent) {
@@ -3231,7 +3293,7 @@ h1 {
   // The post from the scenarios, not liked yet. The like reaches the server and is saved, but the
   // answer stalls on the way back. The user taps again: the app can't know whether the like was
   // saved, so it doesn't pretend it wasn't. It stops waiting, sends the unlike, and shows
-  // Unliking… until the server confirms. Only then is it plain Like again.
+  // its intent until the server confirms. Only then is it plain Like again.
   function cancelHTML({ liked, note, reload }) {
     return `
       <div class="post">
@@ -3270,7 +3332,7 @@ h1 {
   const CX_PLAN = [
     ['User taps the like button', 1400, (l, at) => {
       at(0, () => l.reach());
-      at(CX_TAP, () => { l.tap('Liking…'); l.send('POST /like', 'req', 0); l.fly(.45, 950); });
+      at(CX_TAP, () => { l.tap('Like'); l.send('POST /like', 'req', 0); l.fly(.45, 950); });
     }],
     ['The request reaches the server', 1000, (l, at) => {
       at(0, () => l.fly(1, 900));
@@ -3286,7 +3348,7 @@ h1 {
     }],
     ['User decides to cancel the intent', 1300, (l, at) => {
       at(0, () => l.reach());
-      at(CX_TAP, () => l.tap('Unliking…'));
+      at(CX_TAP, () => l.tap('Like')); // the like was never confirmed
     }],
     ['The app or browser cancel the request', 1200, (l, at) => {
       at(0, () => l.abort());
@@ -3342,7 +3404,8 @@ h1 {
     timerTo(...a) { Cell.prototype.timerTo.apply(this, a); }
     renderTruth(...a) { Cell.prototype.renderTruth.apply(this, a); }
 
-    // The pointer comes in, its tip on the heart, and taps: Liking… or Unliking…, while it waits.
+    // The pointer comes in, its tip on the heart, and taps: the heart turns grey and beats while it
+    // waits; the text (`label`) stays what the server has confirmed.
     reach() {
       const l = this.el.getBoundingClientRect(), h = this.fx.getBoundingClientRect();
       this.cursor.style.left = `${h.left - l.left + h.width / 2 - 3}px`;
@@ -3451,7 +3514,7 @@ h1 {
   const GENERALS_STEPS = postSteps([
     ['User taps to unlike', 1700, (l, at) => {
       at(0, () => l.reach());
-      at(CX_TAP, () => { l.tap('Unliking…'); l.send('DELETE /like', 'req', 0); l.fly(1, 800); });
+      at(CX_TAP, () => { l.tap('Liked'); l.send('DELETE /like', 'req', 0); l.fly(1, 800); });
       at(CX_TAP + 800, () => l.arrive()); // the server gets to work
     }],
     ['The server unlikes it, but the response is lost', 1500, (l, at) => {
@@ -3459,9 +3522,9 @@ h1 {
       at(500, () => { l.send('200 OK', 'ok', 1); l.fly(.5, 700, CX_SLOWING); });
       at(1200, () => l.lose());
     }],
-    ['Retry succeeds but its response is lost too', 2700, (l, at) => { // the user taps Unliking…: the same unlike again, safe to repeat
+    ['Retry succeeds but its response is lost too', 2700, (l, at) => { // the user taps again: the same unlike, safe to repeat
       at(0, () => l.reach());
-      at(CX_TAP, () => { l.tap('Unliking…'); l.send('DELETE /like', 'req', 0); l.fly(1, 800); });
+      at(CX_TAP, () => { l.tap('Liked'); l.send('DELETE /like', 'req', 0); l.fly(1, 800); });
       at(CX_TAP + 800, () => l.arrive());
       at(CX_TAP + 1200, () => l.saved('idle'));
       at(CX_TAP + 1300, () => { l.send('200 OK', 'ok', 1); l.fly(.5, 700, CX_SLOWING); });
@@ -3481,7 +3544,7 @@ h1 {
   class GeneralsLane extends CancelLane {
     static start = { liked: true, note: true, reload: true };
     // Every answer was lost: the app can't tell what the server has, and doesn't pretend it can.
-    // It's still Unliking…, in the warning's yellow; nothing is on its way anymore, so the heart
+    // It still shows the intent, in the warning's yellow; nothing is on its way anymore, so the heart
     // stops beating.
     giveUp() {
       this.settleHeart();
@@ -3511,8 +3574,8 @@ h1 {
   const FT = {
     hold: 100,   // the intent waits this long: anything faster feels instant
     fade: 250,   // then fades in, slowly at first
-    loop: 1000,  // the heart only starts to beat on waits over a second…
-    loopIn: 300, // …and grows into it
+    loop: 400,   // the heart only starts to beat on longer waits…
+    loopIn: 100, // …and quickly gets into it (each beat starts from rest anyway)
     settle: 300, // the answer takes over from wherever the intent has got to
     pop: 450, ring: 560, beat: 1100,
   };
@@ -3543,35 +3606,48 @@ h1 {
     // liked at 50 ms, then taken back: the unlike gets the same intent, reversed
     { kind: 'Changed mind', head: 'undo at 500 ms', clicks: [{ at: 0, answer: 50 }, { at: 500, answer: 900, unlike: true }] },
     // still unanswered at 1000 ms, then taken back: the like may have been saved, so the unlike
-    // settles it, and it says Unliking… until then
+    // settles it, and the heart shows that until then
     { kind: 'Gave up waiting', head: 'undo at 1000 ms', clicks: [{ at: 0 }, { at: 1000, answer: 1400, unlike: true }] },
   ];
-  // A chip's states: Like, Liking…, Liked and Unliking….
+  // A chip's states: not liked, a like on its way, liked, an unlike on its way. Its text says only
+  // what the server has confirmed (Like or Liked); the heart shows what's on its way.
   const FT_STATES = ['idle', 'pend', 'done', 'unpend'];
+  // How far along a change of `ms` is, `dt` ms in (eased); one of 0 ms is done at once.
+  const ftProgress = (dt, ms) => (ms > 0 ? smooth(dt / ms) : dt >= 0 ? 1 : 0);
   // What a box's clicks make its chip do: `targets`, the states it heads for and when (sorted),
   // each taking over from wherever the chip is at that moment; and `waits`, each click's wait
-  // for its answer (for the heartbeat). Only the intent is held back, never an answer.
-  function ftScript(b) {
-    const targets = [], waits = [];
+  // for its answer (for the heartbeat). Only the intent is held back, never an answer. `P`: the
+  // timings (see FT; the playground, ftTry, lets you change them).
+  function ftScript(b, P = FT) {
+    const targets = [], waits = [], gaveUp = [];
+    let kept = 'Like'; // what the server has confirmed so far: the text a wait keeps
+    let since = null; // when the button began waiting, if it still is: a click that takes over carries it on
     b.clicks.forEach((c, i) => {
       const like = !c.unlike;
       const next = b.clicks[i + 1]?.at ?? Infinity;
-      const answered = c.answer !== undefined && c.answer < next;
-      const end = answered ? c.answer : next;
+      const due = c.answer !== undefined && c.answer < next;
+      const answered = due && !c.lost;
+      const end = due ? c.answer : next;
+      // no answer, ever (`lost`): at `answer`, the app gives up waiting, and says it can't tell
+      if (due && c.lost) gaveUp.push({ at: c.answer, until: next });
       const intent = like ? 'pend' : 'unpend';
-      if (end > c.at + FT.hold) targets.push({ at: c.at + FT.hold, to: intent, ms: FT.fade });
-      waits.push({ state: intent, from: c.at, end });
+      if (end > c.at + P.hold) targets.push({ at: c.at + P.hold, to: intent, ms: P.fade });
+      since ??= c.at;
+      // `at`: this click; `from`: the unbroken wait it's part of (the heartbeat counts from there)
+      waits.push({ state: intent, at: c.at, from: since, end, keep: kept });
+      if (due) since = null; // answered, or given up on: the wait is over
       if (answered) {
         const done = like !== Boolean(c.error); // a failed unlike leaves it liked
-        targets.push({ at: c.answer, to: done ? 'done' : 'idle', ms: FT.settle, pop: like && !c.error, error: c.error });
+        targets.push({ at: c.answer, to: done ? 'done' : 'idle', ms: P.settle, pop: like && !c.error, error: c.error, until: next });
+        kept = done ? 'Liked' : 'Like';
       }
     });
-    return { targets: targets.sort((x, y) => x.at - y.at), waits };
+    return { targets: targets.sort((x, y) => x.at - y.at), waits, gaveUp };
   }
   // The weights of a chip's states (they add up to 1) `t` ms after the first click.
   function ftWeights(t, targets) {
     const blend = (seg, time) => {
-      const k = smooth((time - seg.at) / seg.ms);
+      const k = ftProgress(time - seg.at, seg.ms);
       return Object.fromEntries(FT_STATES.map((s) => [s, seg.from[s] * (1 - k) + (s === seg.to ? k : 0)]));
     };
     let seg = null;
@@ -3587,7 +3663,7 @@ h1 {
       <div class="ft-head"><span class="ft-kind">${b.kind}</span><span class="ft-ms">${b.head ?? `${b.clicks[0].answer} ms`}</span></div>
       <div class="ft-ui" aria-hidden="true"><span class="ft-tap"><span class="ft-like">
         <span class="ft-heart-wrap"><span class="ft-ring"></span><span class="ft-heart">${heartSvg}</span></span>
-        <span class="ft-label"><span>Like</span><span>Liking…</span><span>Liked</span><span>Unliking…</span></span>
+        <span class="ft-label"><span>Like</span><span>Liked</span></span>
       </span><span class="cursor">${ICON.cursor}</span></span></div>
       <p class="ft-msg">${b.clicks.filter((c) => c.error).map((c) => `${ICON.warn}<span>${c.error}</span>`).join('')}</p>
     </div>`;
@@ -3657,7 +3733,7 @@ h1 {
         <div class="ft-grid">${FT_BOXES.map(ftBoxHTML).join('')}</div>`;
       this.clock = this.body.querySelector('.ft-t');
       this.boxes = [...this.body.querySelectorAll('.ft-box')].map((el, i) => ({
-        ...FT_BOXES[i], ...ftScript(FT_BOXES[i]), el,
+        ...FT_BOXES[i], ...ftScript(FT_BOXES[i]), el, lw: ftLabelWidths(el),
         chip: el.querySelector('.ft-like'), fx: el.querySelector('.ft-heart-wrap'), cursor: el.querySelector('.cursor'),
       }));
       this.setTime(0);
@@ -3697,33 +3773,167 @@ h1 {
     // Show every box as it is `t` ms after the tap.
     setTime(t) {
       this.clock.textContent = String(Math.round(t));
-      for (const b of this.boxes) this.draw(b, t);
-    }
-    draw(b, t) {
-      const w = ftWeights(t, b.targets);
-      const waiting = w.pend + w.unpend; // Liking… and Unliking… look alike, but for the label
-      const fill = waiting + w.done;
-      const set = (k, v, unit = '') => b.el.style.setProperty(`--${k}`, `${+v.toFixed(4)}${unit}`);
-      for (const s of FT_STATES) set(`w-${s}`, w[s]); // not --pend: that's the page's grey
-      set('pmix', w.idle + waiting > 0 ? waiting / (w.idle + waiting) : 0);
-      set('fill', fill); set('fmix', fill > 0 ? w.done / fill : 0);
-      // the heart beats on a wait over a second, as strongly as that wait's intent shows
-      let hs = 1;
-      for (const x of b.waits) {
-        const amp = w[x.state] * smooth((Math.min(t, x.end) - x.from - FT.loop) / FT.loopIn);
-        if (amp) hs += (keyed(FT_BEAT, ((t - x.from - FT.loop) % FT.beat) / FT.beat) - 1) * amp;
-      }
-      const liked = b.targets.find((g) => g.pop); // its pop and ring burst
-      if (liked && t >= liked.at) hs *= keyed(FT_POP, (t - liked.at) / FT.pop);
-      set('hs', hs);
-      const failed = b.targets.find((g) => g.error); // its message comes in
-      set('err', failed && t >= failed.at ? smooth((t - failed.at) / FT.settle) : 0);
-      const ring = liked ? (t - liked.at) / FT.ring : -1;
-      const ringOn = ring >= 0 && ring < 1;
-      set('ring-s', .2 + 1.5 * easeOut(ring)); set('ring-o', ringOn ? .9 * (1 - ring) : 0);
-      set('ring-w', ringOn ? 7 - 6 * ring : 1, 'px');
+      for (const b of this.boxes) ftDraw(b, t);
     }
   }
+
+  // The widths of a box's labels (Like, Liked), in em of their own text, so they hold
+  // when the text size changes with the screen.
+  function ftLabelWidths(box) {
+    const label = box.querySelector('.ft-label'), em = parseFloat(getComputedStyle(label).fontSize);
+    return [...label.children].map((s) => s.getBoundingClientRect().width / em);
+  }
+  // Draw box `b` (its chip, heart and message) as it is `t` ms after the first click, with the
+  // timings `P` (and its label as wide as it reads, with `b.lw`, see ftLabelWidths()).
+  function ftDraw(b, t, P = FT) {
+    const w = ftWeights(t, b.targets);
+    const waiting = w.pend + w.unpend; // a like or an unlike on its way: they look alike
+    const fill = waiting + w.done;
+    const set = (k, v, unit = '') => b.el.style.setProperty(`--${k}`, `${+v.toFixed(4)}${unit}`);
+    for (const s of FT_STATES) set(`w-${s}`, w[s]); // not --pend: that's the page's grey
+    // the text: Liked when liked, or while waiting on something that was (an unlike); else Like
+    const keptLiked = (state) => b.waits.filter((x) => x.state === state && t >= x.at).at(-1)?.keep === 'Liked';
+    const likedText = w.done + (keptLiked('pend') ? w.pend : 0) + (keptLiked('unpend') ? w.unpend : 0);
+    set('t-like', 1 - likedText); set('t-liked', likedText);
+    if (b.lw) set('lw', (1 - likedText) * b.lw[0] + likedText * b.lw[1], 'em'); // as wide as it reads
+    set('pmix', w.idle + waiting > 0 ? waiting / (w.idle + waiting) : 0);
+    set('fill', fill); set('fmix', fill > 0 ? w.done / fill : 0);
+    // given up waiting: the chip turns the warning's yellow, until the next click
+    const gave = b.gaveUp?.filter((g) => t >= g.at).at(-1);
+    const unsure = gave ? ftProgress(t - gave.at, P.settle) * (1 - ftProgress(t - gave.until, P.settle)) : 0;
+    set('unsure', unsure);
+    // the heart beats once the button has waited past P.loop, whatever is on its way and however
+    // many clicks that took (a like taken back mid-way is one wait), as strongly as it shows waiting
+    let hs = 1;
+    const wait = b.waits.filter((x) => t >= x.from).at(-1); // the latest wait
+    if (wait) {
+      const end = Math.max(...b.waits.filter((x) => x.from === wait.from).map((x) => x.end));
+      const amp = waiting * (1 - unsure) * smooth((Math.min(t, end) - wait.from - P.loop) / P.loopIn);
+      if (amp) hs += (keyed(FT_BEAT, ((t - wait.from - P.loop) % P.beat) / P.beat) - 1) * amp;
+    }
+    const latest = (key) => b.targets.filter((g) => g[key] && t >= g.at).at(-1);
+    const liked = latest('pop'); // the latest like that's in: its pop and ring burst
+    if (liked) hs *= keyed(FT_POP, (t - liked.at) / P.pop);
+    set('hs', hs);
+    const failed = latest('error'); // the latest error: its message comes in, and goes with the next click
+    set('err', Math.max(unsure, failed ? ftProgress(t - failed.at, P.settle) * (1 - ftProgress(t - failed.until, P.settle)) : 0));
+    const ring = liked ? (t - liked.at) / P.ring : -1;
+    const ringOn = ring >= 0 && ring < 1;
+    set('ring-s', .2 + 1.5 * easeOut(ring)); set('ring-o', ringOn ? .9 * (1 - ring) : 0);
+    set('ring-w', ringOn ? 7 - 6 * ring : 1, 'px');
+  }
+
+  // The playground under the grid: one Like, with every timing up to you, and when (and how) the
+  // server answers. It runs when you tap Like or change a setting, never by itself.
+  (function ftTry() {
+    const root = document.querySelector('.ft-try');
+    if (!root) return;
+    const KNOBS = [ // [setting, label, min, max, step, default]
+      ['answer', 'Server response', 0, 3000, 10, 400],
+      ['hold', 'Intent delay', 0, 500, 10, FT.hold],
+      ['fade', 'Intent fade-in', 0, 1000, 10, FT.fade],
+      ['loop', 'Heartbeat delay', 0, 3000, 50, FT.loop],
+      ['settle', 'Result transition', 0, 1000, 10, FT.settle],
+    ];
+    const seg = (name, legend, options, cls = '') => `<fieldset class="ft-seg ${cls}"><legend>${legend}</legend><div class="ft-pills">${options.map(([value, label], i) =>
+      `<label><input type="radio" name="${name}" value="${value}"${i ? '' : ' checked'}>${label}</label>`).join('')}</div></fieldset>`;
+    root.querySelector('.ft-try-stage').innerHTML = `
+      <span class="ft-clock">${ICON.clock}<span><span class="ft-t">0</span><small>ms</small></span></span>
+      <div class="ft-box ft-try-box">
+        <div class="ft-ui"><button class="ft-like ft-try-like" type="button" aria-label="Like" aria-describedby="ft-try-hint">
+          <span class="ft-heart-wrap"><span class="ft-ring"></span><span class="ft-heart">${heartSvg}</span></span>
+          <span class="ft-label" aria-hidden="true"><span>Like</span><span>Liked</span></span>
+        </button></div>
+        <p class="ft-msg">${ICON.warn}<span>Please try again later.</span></p>
+      </div>
+      <p class="ft-try-hint" id="ft-try-hint">Tap Like to try these settings, and again to take it back.</p>`;
+    const form = root.querySelector('.ft-try-controls');
+    const knob = ([key, label, min, max, step, value]) => `
+      <div class="ft-knob">
+        <label for="ft-try-${key}">${label}</label><output for="ft-try-${key}" id="ft-try-${key}-out">${value} ms</output>
+        <input type="range" id="ft-try-${key}" name="${key}" min="${min}" max="${max}" step="${step}" value="${value}">
+      </div>`;
+    // how it plays (the outcome, and slow motion) on a row of their own, then the timings in
+    // pairs: the answer (when, and the hand-over to it), the intent (held back, faded in), and the
+    // heartbeat
+    const K = Object.fromEntries(KNOBS.map((k) => [k[0], k]));
+    form.innerHTML = `<div class="ft-wide ft-try-modes">${
+      seg('outcome', 'Outcome', [['ok', 'OK'], ['error', 'Error'], ['lost', 'Indeterminate']]) +
+      seg('speed', 'Slow motion', [['1', 'Off'], ['4', '4×'], ['10', '10×']])}</div>` +
+      [K.answer, K.settle, K.hold, K.fade, K.loop].map(knob).join('');
+    // The code next to it follows the settings: the values in it, and the ones its comments name.
+    const code = root.querySelector('.tk-code');
+    const css = (ms) => `${String(ms / 1000).replace(/^0(?=\.)/, '')}s`; // 250 → .25s, 1000 → 1s
+    const said = (key, ms) => (key === 'loop' && ms === 1000 ? 'a second' : `${ms} ms`);
+
+    const box = root.querySelector('.ft-try-box'), btn = root.querySelector('.ft-try-like'), lw = ftLabelWidths(box);
+    const fx = root.querySelector('.ft-heart-wrap'), clock = root.querySelector('.ft-t');
+    let raf = 0, last = 0;
+    let clicks = [], now = 0, end = 0, P = FT; // the taps so far, and the time since the first (ms)
+    const settings = () => {
+      const P = { ...FT };
+      for (const [key] of KNOBS) P[key] = +form.elements[key].value;
+      const outcome = form.elements.outcome.value;
+      return { P, error: outcome === 'error', lost: outcome === 'lost', speed: +form.elements.speed.value };
+    };
+    // what the message under the button says, and what the response time means, by outcome
+    const MSG = { error: 'Please try again later.', lost: 'Something went wrong. Please refresh page to check.' };
+    const msg = root.querySelector('.ft-msg span');
+    const show = () => {
+      const lost = form.elements.outcome.value === 'lost';
+      form.querySelector('label[for="ft-try-answer"]').textContent = lost ? 'Timeout' : 'Server response';
+      msg.textContent = MSG[lost ? 'lost' : 'error'];
+      msg.parentElement.classList.toggle('warn', lost); // unknown, not failed: the warning's yellow
+      for (const [key] of KNOBS) {
+        const ms = +form.elements[key].value;
+        form.querySelector(`#ft-try-${key}-out`).value = `${ms} ms`;
+        code.querySelectorAll(`[data-ms="${key}"]`).forEach((e) => { e.textContent = css(ms); });
+        code.querySelectorAll(`[data-ms-text="${key}"]`).forEach((e) => { e.textContent = said(key, ms); });
+      }
+    };
+    const draw = () => {
+      ftDraw({ el: box, lw, ...ftScript({ clicks }, P) }, now, P);
+      clock.textContent = String(Math.round(clicks.length ? now - clicks.at(-1).at : 0)); // since the latest tap
+    };
+    // What a tap asks for: to take back what the last one asked for, or, if that failed, to try
+    // it again (a failed like leaves it not liked, a failed unlike leaves it liked; one the app
+    // gave up on is unknown, so it's tried again too).
+    const unlikeNext = () => {
+      const c = clicks.at(-1);
+      if (!c) return false;
+      return (c.error || c.lost) && now >= c.answer ? Boolean(c.unlike) : !c.unlike;
+    };
+    // A tap: like or unlike, answered after the set time; the clock runs until it has fully
+    // taken over. A tap while one is still waiting takes over from it, and its answer is ignored.
+    function tap() {
+      const s = settings();
+      P = s.P;
+      clicks.push({ at: now, answer: now + P.answer, error: s.error, lost: s.lost, unlike: unlikeNext() });
+      end = now + P.answer + Math.max(P.settle, P.pop, P.ring) + 50;
+      pressWith(btn, fx);
+      cancelAnimationFrame(raf);
+      last = performance.now();
+      const tick = (ts) => {
+        now = Math.min(end, now + (ts - last) / s.speed);
+        last = ts;
+        draw();
+        if (now < end) raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    }
+    // Back to the start: not liked, no taps yet.
+    function restart() {
+      cancelAnimationFrame(raf);
+      clicks = []; now = 0; P = settings().P;
+      draw();
+    }
+    btn.addEventListener('click', tap);
+    form.addEventListener('input', show);
+    form.addEventListener('change', () => { restart(); tap(); }); // try the new settings right away
+    form.addEventListener('reset', () => setTimeout(() => { show(); restart(); })); // once the values are back
+    show();
+    restart();
+  })();
 
   // ---------- takeaway 4: moving two Kanban cards; one move fails ----------
   const KB_OUT = {
