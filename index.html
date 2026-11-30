@@ -5000,9 +5000,13 @@ h1 {
   NAV.forEach((it, i) => { it.dockLink = dockList.querySelectorAll('a')[i]; });
   const DOCK = matchMedia('(min-width: 1240px) and (min-height: 560px)'); // as in the CSS
   let navHere = null;
-  // Where you are: the last section whose top has passed a third of the way down the screen.
+  // Where you are: the last section whose top has passed a third of the way down the screen. Over
+  // the last stretch of the page, that line moves down to the bottom of the screen (above the bar
+  // there, if any): the last sections can be too short to ever reach a third, as the page ends first.
   function updateNav() {
-    const line = innerHeight / 3;
+    const bottom = innerHeight - mnavBar.offsetHeight;
+    const left = document.documentElement.scrollHeight - (scrollY + innerHeight); // still to scroll
+    const line = Math.max(bottom / 3, bottom - left);
     let here = NAV[0];
     for (const it of NAV) if (it.el.getBoundingClientRect().top <= line) here = it;
     if (here === navHere) return;
