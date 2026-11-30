@@ -684,8 +684,60 @@ h1 {
 }
 .site-foot a:hover { color: var(--ink); border-color: var(--ink-3); }
 
-/* phones: a bar at the bottom says where you are; tapped, a sheet lists every section to jump to */
-.mnav { display: none; }
+/* Wide screens: every section as an icon in a dock along the right edge, past the content. Only
+   where you are is in color, the others gray like the sections that aren't playing (see .dim).
+   Wherever it doesn't fit, the navigation bar at the bottom takes over (.mnav). */
+.dock, .mnav { display: none; }
+@media (min-width: 1240px) and (min-height: 560px) {
+  .dock {
+    --tile: clamp(30px, calc((100vh - 100px) / 14), 40px); /* smaller on short screens, to fit */
+    display: block; position: fixed; right: 12px; top: 50%; z-index: 30; transform: translateY(-50%);
+    padding: 6px; border-radius: 16px; border: 1px solid var(--border);
+    background: color-mix(in srgb, var(--surface) 72%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6);
+    box-shadow: 0 10px 30px rgb(0 0 0 / .12);
+  }
+}
+@media not all and (min-width: 1240px) and (min-height: 560px) {
+  .wrap { padding-bottom: 128px; } /* room for the navigation bar at the bottom */
+  .mnav { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; }
+}
+.dock-list { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.dock-item { position: relative; }
+.dock-item a { display: grid; place-items: center; width: var(--tile); height: var(--tile); border-radius: 10px; text-decoration: none; }
+.dock-item a:focus-visible { outline: 2px solid var(--info); outline-offset: 0; }
+.dock-item a[aria-current] { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.dock-item a[aria-current]::after { /* the dock's dot for a running app, on the screen's side */
+  content: ''; position: absolute; right: -5px; top: 50%; width: 4px; height: 4px; margin-top: -2px;
+  border-radius: 50%; background: var(--ink-2);
+}
+.dock-mark {
+  display: grid; place-items: center; width: calc(var(--tile) * .62); height: calc(var(--tile) * .62);
+  transform-origin: right center; transition: filter .3s, scale .18s ease-out;
+}
+.dock-item a:not([aria-current]):not(:hover):not(:focus-visible) .dock-mark { filter: grayscale(1); }
+.dock .tk-icon, .dock .mnav-num, .dock .mnav-glyph { width: 100%; height: 100%; filter: none; }
+.dock .mnav-num { font-size: calc(var(--tile) * .3); transition: background-color .3s; }
+/* the scenarios' numbers have no color to lose: they turn gray like the rest instead of black */
+.dock-item a:not([aria-current]):not(:hover):not(:focus-visible) .mnav-num { background: var(--ink-3); }
+.dock-sep { height: 1px; margin: 4px 6px; background: var(--border); }
+/* its name, out to the left while you point at it (or tab to it), as in the dock */
+.dock-tip {
+  position: absolute; right: calc(100% + 14px); top: 50%; transform: translateY(-50%);
+  padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface);
+  box-shadow: 0 6px 16px rgb(0 0 0 / .12); white-space: nowrap; pointer-events: none;
+  font-size: .875rem; font-weight: 650; line-height: 1.3; color: var(--ink);
+  opacity: 0; transition: opacity .12s;
+}
+.dock-item a:hover .dock-tip, .dock-item a:focus-visible .dock-tip { opacity: 1; }
+.dock-kind { display: block; font-size: .6875rem; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3); }
+/* and it magnifies what you point at, a little less its neighbors */
+@media (prefers-reduced-motion: no-preference) {
+  .dock-item:hover .dock-mark { scale: 1.35; }
+  .dock-item:hover + .dock-item .dock-mark, .dock-item:has(+ .dock-item:hover) .dock-mark { scale: 1.15; }
+}
+
+/* narrower screens: a bar at the bottom says where you are; tapped, a sheet lists every section to jump to */
 .mnav-bar {
   all: unset; box-sizing: border-box; position: relative; display: flex; align-items: center; gap: 12px;
   width: 100%; min-height: 56px; padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); cursor: pointer;
@@ -1339,7 +1391,6 @@ h1 {
 
 @media (max-width: 760px) {
   .wrap { padding: 32px 16px 128px; } /* room for the navigation bar at the bottom (.mnav) */
-  .mnav { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; }
   .cols, .pair { grid-template-columns: 1fr; gap: 14px; }
   .pair { gap: 32px; } /* without cards, the stacked sides need the room to read as two */
   .colbar { display: none; }
@@ -1793,7 +1844,9 @@ h1 {
 
 </div>
 
-<!-- phones: where you are on the page, and a list to jump elsewhere (built by the script) -->
+<!-- wide screens: every section as an icon along the right edge (built by the script) -->
+<nav class="dock" aria-label="Sections"><ol class="dock-list"></ol></nav>
+<!-- narrower screens: where you are on the page, and a list to jump elsewhere (built by the script) -->
 <nav class="mnav" aria-label="Sections">
   <div class="mnav-scrim"></div>
   <div class="mnav-sheet" id="mnav-sheet"><ol class="mnav-list"></ol></div>
@@ -4883,8 +4936,9 @@ h1 {
     }
   }
 
-  // Phones: the navigation bar at the bottom says where you are, and opens a list of every
-  // section to jump to (real links, so the address follows along).
+  // The navigation: on wide screens a dock of icons along the right edge; elsewhere a bar at the
+  // bottom that says where you are, and opens a list of every section to jump to. Both are real
+  // links, so the address follows along.
   const mnav = document.querySelector('.mnav');
   const mnavKind = mnav.querySelector('.mnav-kind'), mnavTitle = mnav.querySelector('.mnav-title');
   const mnavList = mnav.querySelector('.mnav-list');
@@ -4917,10 +4971,22 @@ h1 {
       `<span>${it.group ? `<span class="visually-hidden">${it.kind}: </span>` : ''}${it.title}</span></a></li>`;
   }).join('');
   NAV.forEach((it, i) => { it.link = mnavList.querySelectorAll('a')[i]; });
+  // The dock: the same icons (with ids of their own again), groups set apart by a line, and each
+  // one's name for when you point at it.
+  const dockList = document.querySelector('.dock-list');
+  lastGroup = undefined;
+  dockList.innerHTML = NAV.map((it) => {
+    const sep = lastGroup !== undefined && it.group !== lastGroup ? '<li class="dock-sep" aria-hidden="true"></li>' : '';
+    lastGroup = it.group;
+    const mark = it.mark.replace(/id="mnav-/g, 'id="dock-').replace(/url\(#mnav-/g, 'url(#dock-');
+    return `${sep}<li class="dock-item"><a href="${it.href}"><span class="dock-mark" aria-hidden="true">${mark}</span>` +
+      `<span class="dock-tip">${it.kind ? `<span class="dock-kind">${it.kind}<span class="visually-hidden">: </span></span>` : ''}${it.title}</span></a></li>`;
+  }).join('');
+  NAV.forEach((it, i) => { it.dockLink = dockList.querySelectorAll('a')[i]; });
+  const DOCK = matchMedia('(min-width: 1240px) and (min-height: 560px)'); // as in the CSS
   let navHere = null;
   // Where you are: the last section whose top has passed a third of the way down the screen.
   function updateNav() {
-    if (!NARROW.matches) return;
     const line = innerHeight / 3;
     let here = NAV[0];
     for (const it of NAV) if (it.el.getBoundingClientRect().top <= line) here = it;
@@ -4929,8 +4995,10 @@ h1 {
     mnavKind.textContent = here.kind;
     mnavTitle.textContent = here.title;
     for (const it of NAV) {
-      if (it === here) it.link.setAttribute('aria-current', 'location');
-      else it.link.removeAttribute('aria-current');
+      for (const a of [it.link, it.dockLink]) {
+        if (it === here) a.setAttribute('aria-current', 'location');
+        else a.removeAttribute('aria-current');
+      }
     }
   }
   function setNavOpen(open) {
@@ -4944,7 +5012,7 @@ h1 {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && mnav.classList.contains('open')) { setNavOpen(false); mnavBar.focus(); }
   });
-  NARROW.addEventListener('change', () => { if (!NARROW.matches) setNavOpen(false); navHere = null; updateNav(); });
+  DOCK.addEventListener('change', () => { if (DOCK.matches) setNavOpen(false); }); // the bar is gone
 
   let dimFrame = 0;
   const onScroll = () => {
