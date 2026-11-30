@@ -13,6 +13,12 @@
 <meta property="og:title" content="Optimistic Update vs. Immediate Intent">
 <meta property="og:description" content="Optimistic updates show a result before it’s saved, and sometimes it never is. Immediate intent shows what’s actually happening. An interactive comparison.">
 <meta name="twitter:card" content="summary">
+<!-- Until the script at the end has built the page (the document is parsed by then), what it fills in
+     stays hidden: see .booting. -->
+<script>
+document.documentElement.classList.add('booting');
+addEventListener('DOMContentLoaded', () => document.documentElement.classList.remove('booting'));
+</script>
 <style>
 :root {
   --font: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -159,6 +165,14 @@ h1 {
 .btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .btn.primary:hover { opacity: .88; }
 
+/* While the page loads, the browser can paint it before the script that builds the demos has come
+   in (see the script in the head). Shown half-built, they'd jump about as it fills them in, and push
+   everything after them down. So until then they stay unseen, with all that follows them (unseen,
+   nothing counts as moving). With opacity, not visibility: their children would inherit that, and
+   fire their own visibility transitions when it goes. The chips in the cards up top hold their place
+   instead: they're placeholders of the same size, filled in when the script comes. */
+.booting .seq, .booting .cols ~ *, .booting main ~ *, .booting .mnav, .booting .dock { opacity: 0; }
+
 /* ---------- approaches ---------- */
 .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 36px; }
 .approach {
@@ -175,7 +189,7 @@ h1 {
 .pill.bad { background: var(--bad-soft); color: var(--bad); }
 .pill.good { background: var(--good-soft); color: var(--good); }
 .seq { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: auto; } /* line up across cards */
-.seq .arrow { display: inline-flex; color: var(--ink-3); }
+.seq .arrow { display: inline-flex; width: 24px; height: 12px; color: var(--ink-3); } /* as big before its SVG is in */
 .seq .arrow svg { width: 24px; height: 12px; }
 
 /* ---------- sticky column bar ---------- */
@@ -1479,17 +1493,18 @@ h1 {
     <div class="approach">
       <h2>Optimistic update <span class="pill bad">Bad</span></h2>
       <p>The UI <i>assumes</i> the operation will succeed and shows the result <b>before</b> it’s saved.</p>
+      <!-- placeholders for the chips (see likeHTML): as big as they'll be, so nothing moves when they come -->
       <div class="seq">
-        <span data-like="idle"></span><span class="arrow"></span><span data-like="liked"></span>
+        <span class="like static" data-like="idle"><span class="heart-wrap"></span><span class="label">Like</span></span><span class="arrow"></span><span class="like static" data-like="liked"><span class="heart-wrap"></span><span class="label">Liked</span></span>
         <span class="arrow dotted" title="If the request fails"></span>
-        <span data-like="idle" data-label="Whoops" data-break></span>
+        <span class="like static" data-like="idle" data-label="Whoops" data-break><span class="heart-wrap"></span><span class="label">Whoops</span></span>
       </div>
     </div>
     <div class="approach">
       <h2>Immediate intent <span class="pill good">Good</span></h2>
       <p>The UI never assumes; it always tells you what’s <i>actually</i> going on.</p>
       <div class="seq">
-        <span data-like="idle"></span><span class="arrow"></span><span data-like="pending"></span><span class="arrow"></span><span data-like="liked"></span>
+        <span class="like static" data-like="idle"><span class="heart-wrap"></span><span class="label">Like</span></span><span class="arrow"></span><span class="like static" data-like="pending"><span class="heart-wrap"></span><span class="label">Like</span></span><span class="arrow"></span><span class="like static" data-like="liked"><span class="heart-wrap"></span><span class="label">Liked</span></span>
       </div>
     </div>
   </section>
