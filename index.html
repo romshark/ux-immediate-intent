@@ -53,6 +53,8 @@
 
   --shadow: 0 1px 2px rgb(20 20 30 / .04), 0 6px 20px rgb(20 20 30 / .05);
   --star: #f2b200;
+  /* code: selectors, properties, values, strings (4.5:1 on --surface) */
+  --code-sel: #6f42c1; --code-prop: #0550ae; --code-val: #953800; --code-str: #116329;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -67,6 +69,7 @@
     --casing: #0f0f12; --rib: rgb(255 255 255 / .035); --boss: #2e2e35; --boss-rim: #4a4a53; --hole: #000;
     --pinhole: #5c5c66; --grime: rgb(222 210 186 / .22);
     --shadow: none;
+    --code-sel: #d2a8ff; --code-prop: #79c0ff; --code-val: #ffa657; --code-str: #7ee787;
   }
 }
 :root[data-theme="dark"] {
@@ -81,6 +84,7 @@
   --casing: #0f0f12; --rib: rgb(255 255 255 / .035); --boss: #2e2e35; --boss-rim: #4a4a53; --hole: #000;
   --pinhole: #5c5c66; --grime: rgb(222 210 186 / .22);
   --shadow: none;
+  --code-sel: #d2a8ff; --code-prop: #79c0ff; --code-val: #ffa657; --code-str: #7ee787;
 }
 
 * { box-sizing: border-box; }
@@ -585,6 +589,8 @@ h1 {
 }
 .tk-icon[data-icon="hourglass"] { color: var(--warn); }
 .tk-icon[data-icon="bolt"] { color: var(--info); }
+.tk-icon[data-icon="fade"] { color: #2b8a3e; }
+.tk-icon[data-icon="stop"] { color: #d9480f; }
 .tk-icon[data-icon="sparkles"] { color: #a259e6; }
 .tk-icon[data-icon="queue"] { color: #0d9488; }
 .tk-icon svg { display: block; width: 100%; height: 100%; overflow: visible; }
@@ -595,8 +601,8 @@ h1 {
 .tk-big s { color: var(--ink-3); }
 .tk-sub { margin: 10px 0 0; max-width: 620px; font-size: 1.0625rem; color: var(--ink-2); text-wrap: pretty; }
 .tk-sub b { color: var(--ink); }
-.tk-sub a { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 2px; }
-.tk-sub a:hover { color: var(--ink); text-decoration-color: var(--ink-3); }
+.tk-sub a, .tk-close a { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 2px; }
+.tk-sub a:hover, .tk-close a:hover { color: var(--ink); text-decoration-color: var(--ink-3); }
 .tk-close { margin: 22px 0 0; font-size: 1.0625rem; color: var(--ink-2); text-wrap: pretty; }
 
 /* research backing a takeaway: a fold (see .fold), its bullets in the takeaway's color */
@@ -605,6 +611,9 @@ h1 {
 #takeaway-3 { --tk-accent: var(--info); }
 #takeaway-4 { --tk-accent: #a259e6; }
 #takeaway-5 { --tk-accent: #0d9488; }
+/* named takeaways sit between 3 and 4, so the numbered ids that links point to stay put */
+#takeaway-cancel { --tk-accent: #d9480f; }
+#takeaway-animation { --tk-accent: #2b8a3e; }
 .tk-research { margin: 18px 0 0; }
 .tk-group + .tk-group { margin-top: 8px; }
 .tk-research ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
@@ -707,6 +716,23 @@ h1 {
 .pstep.done .pfill { transform: scaleX(1); }
 .plabel { display: flex; align-items: baseline; gap: 8px; min-width: 0; font-size: .875rem; color: var(--ink-2); }
 .ptext { display: inline-block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* a switch next to a simple player's Replay button (see Player's `switches`) */
+.pswitch {
+  all: unset; box-sizing: border-box; flex: none; display: inline-flex; align-items: center; gap: 8px;
+  height: 30px; margin-left: 4px; padding: 0 10px 0 8px; border-radius: 8px; cursor: pointer;
+  font: 600 1rem/1 var(--font); color: var(--ink-2); white-space: nowrap;
+  transition: background-color .15s, color .15s;
+}
+.pswitch:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); }
+.pswitch:focus-visible { outline: 2px solid var(--info); outline-offset: 1px; }
+.pswitch[aria-checked="true"] { color: var(--ink); }
+.pswitch-track { position: relative; flex: none; width: 28px; height: 16px; border-radius: 999px; background: var(--line); transition: background-color .2s; }
+.pswitch-track::after {
+  content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--surface); box-shadow: 0 1px 2px rgb(0 0 0 / .25); transition: transform .2s ease;
+}
+.pswitch[aria-checked="true"] .pswitch-track { background: var(--info); }
+.pswitch[aria-checked="true"] .pswitch-track::after { transform: translateX(12px); }
 
 /* the medication story: one phone per approach, animated in lockstep */
 .tk-lanes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
@@ -896,6 +922,140 @@ h1 {
 .rt-meta b { color: var(--ink); font-weight: 650; }
 .rt-try { margin-top: 6px; min-height: 1.5em; font-size: .875rem; line-height: 1.5; font-weight: 600; color: var(--info); } /* its line is reserved, so it appearing never shifts the layout */
 .rt-lane[data-mode="optimistic"] .rt-try { color: var(--bad); }
+
+/* takeaway “Make intent reversible” (#takeaway-cancel), two examples, each a lane built from a
+   cell's parts. .cx-lane: the post is liked, its answer stalls, and a second tap takes the like
+   back. .tg-lane: the worst case, every answer to the unlike is lost, and only a refresh tells. */
+.tk-example + .tk-example { margin-top: 40px; }
+.cx-lanes { grid-template-columns: minmax(0, 34rem); }
+.cx-lane, .tg-lane { position: relative; align-items: stretch; gap: 12px; } /* 12px: the post and its network view join */
+.cx-lane .label, .tg-lane .label { min-width: 4.9em; } /* fits Unliking… */
+.cx-lane .p-cursor, .tg-lane .p-cursor { z-index: 6; }
+.note.warn { color: var(--warn); } /* the app can't tell what the server has */
+.like.unsure { background: var(--warn-soft); border-color: var(--warn-soft); color: var(--warn); } /* nor the button, still Unliking… */
+.like.unsure .h-fill { fill: var(--warn); }
+.like.unsure .h-stroke { stroke: var(--warn); }
+/* the page reloading, over the post: dimmed and blurred behind a spinning Reloading… */
+.cx-reload {
+  position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; pointer-events: none;
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  opacity: 0; transition: opacity .3s ease;
+}
+.cx-reload.show { opacity: 1; }
+.cx-reload span {
+  display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px;
+  font-size: 1rem; font-weight: 650; color: var(--ink); background: var(--surface); border: 1px solid var(--border);
+  box-shadow: 0 6px 18px rgb(0 0 0 / .12);
+}
+.cx-reload svg { width: 16px; height: 16px; flex: none; }
+.cx-reload.show svg { animation: cx-reload .9s linear infinite; }
+@keyframes cx-reload { to { transform: rotate(-360deg); } } /* the way its arrow points */
+
+/* takeaway “Inform without distracting” (#takeaway-animation): likes answered at different
+   speeds, failing, or taken back, in one lane. Every chip is drawn from the time since the
+   first click (see FlickerFreeLane), through the custom properties set on its box: --w-idle,
+   --w-pend, --w-done, --w-unpend weigh its four states (Like, Liking…, Liked, Unliking…; they
+   add up to 1), --pmix is the waiting share of what isn't done yet, --fill how much of the
+   heart is filled and --fmix how much of that fill is red. No transitions: the clock drives
+   every frame. */
+.ft-lanes { grid-template-columns: 1fr; }
+.ft-lane { align-items: stretch; }
+.ft-clock { display: inline-flex; align-items: center; gap: 10px; font: 650 1.75rem/1 var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.ft-clock svg { width: 22px; height: 22px; flex: none; color: var(--ink-3); }
+.ft-clock small { margin-left: 3px; font-size: .875rem; color: var(--ink-3); letter-spacing: 0; }
+.ft-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.ft-box {
+  /* heads, chips and messages line up across the boxes of a row, however they wrap */
+  display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 10px;
+  min-width: 0; padding: 12px; border-radius: 12px;
+  background: var(--surface); border: 1px solid var(--border);
+  --w-idle: 1; --w-pend: 0; --w-done: 0; --w-unpend: 0; --pmix: 0; --fill: 0; --fmix: 0; --hs: 1;
+  --ring-s: .2; --ring-o: 0; --ring-w: 7px; --err: 0;
+}
+.ft-head { display: flex; flex-direction: column; gap: 2px; }
+.ft-kind { font-size: .75rem; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.ft-ms { font: 650 1.25rem/1.2 var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.ft-ui { display: grid; place-items: center; padding: 8px 0; }
+/* under the chip, an error's message; every box keeps a line for it, so the rows line up */
+.ft-msg {
+  display: flex; align-items: flex-start; justify-content: center; gap: 6px; min-height: 1.45em; margin: 0;
+  font-size: .875rem; line-height: 1.45; font-weight: 600; color: var(--bad); text-align: center; text-wrap: balance;
+  opacity: var(--err); transform: translateY(calc((1 - var(--err)) * -4px));
+}
+.ft-msg svg { flex: none; width: 14px; height: 14px; margin-top: .2em; }
+.ft-tap { position: relative; display: inline-flex; } /* the chip and its pointer */
+.ft-tap .cursor { left: calc(1.3125em - 2px); top: calc(50% - 2px); } /* its tip (3, 2) on the heart */
+/* the like chip (see .like), sized in em so it can shrink on small screens */
+.ft-like {
+  position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: .45em;
+  height: 2.25em; padding: 0 .875em 0 .625em; border: 1px solid; border-radius: 999px;
+  font-weight: 600; line-height: 1; white-space: nowrap; user-select: none;
+  background: color-mix(in oklab, var(--red-soft) calc(var(--w-done) * 100%), color-mix(in oklab, var(--pend-soft) calc(var(--pmix) * 100%), var(--surface)));
+  border-color: color-mix(in oklab, var(--red-soft) calc(var(--w-done) * 100%), color-mix(in oklab, var(--pend-soft) calc(var(--pmix) * 100%), var(--border)));
+  color: color-mix(in oklab, var(--red-ink) calc(var(--w-done) * 100%), var(--ink-2));
+}
+.ft-heart-wrap { position: relative; width: 1.375em; height: 1.375em; flex: none; }
+.ft-heart { display: block; width: 100%; height: 100%; transform: scale(var(--hs)); }
+.ft-heart svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.ft-like .h-fill, .ft-like .h-stroke { transition: none; }
+.ft-like .h-fill {
+  opacity: var(--fill); transform: scale(calc(.4 + .6 * var(--fill)));
+  fill: color-mix(in oklab, var(--red) calc(var(--fmix) * 100%), var(--pend));
+}
+.ft-like .h-stroke { stroke: color-mix(in oklab, var(--red) calc(var(--w-done) * 100%), color-mix(in oklab, var(--pend) calc(var(--pmix) * 100%), var(--ink-2))); }
+.ft-ring { position: absolute; left: 50%; top: 50%; z-index: -1; border-radius: 50%; pointer-events: none; }
+.ft-ring { width: 1.75em; height: 1.75em; border: var(--ring-w) solid var(--red); opacity: var(--ring-o); transform: translate(-50%, -50%) scale(var(--ring-s)); }
+/* Like, Liking…, Liked and Unliking… in one spot; the chip keeps the widest's width. A word shows only
+   while its state holds over half the weight (opacity clamps below 0), so one fades out before
+   the next fades in and they never overlap, as with swap(). */
+.ft-label { display: inline-grid; }
+.ft-label > span { grid-area: 1 / 1; }
+.ft-label > :nth-child(1) { opacity: calc(var(--w-idle) * 2 - 1); }
+.ft-label > :nth-child(2) { opacity: calc(var(--w-pend) * 2 - 1); }
+.ft-label > :nth-child(3) { opacity: calc(var(--w-done) * 2 - 1); }
+.ft-label > :nth-child(4) { opacity: calc(var(--w-unpend) * 2 - 1); }
+/* how it's done: the code, under the demo. Highlighted by hand: comments in <i>, selectors,
+   properties, values and strings in spans (.sel, .prop, .val, .str), key values in <b>. Only the
+   part that matters shows at first; .tk-code-more shows the rest (its aria-controls). */
+.tk-code {
+  max-width: 40rem; margin: 16px 0 0; overflow: hidden;
+  border-radius: 14px; background: var(--surface); border: 1px solid var(--border);
+}
+.tk-code figcaption {
+  padding: 9px 16px; border-bottom: 1px solid var(--border);
+  font-size: .75rem; font-weight: 650; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3);
+}
+.tk-code pre { margin: 0; padding: 14px 16px 16px; overflow-x: auto; font: 500 .8125rem/1.6 var(--mono); color: var(--ink-2); tab-size: 2; }
+.tk-code pre:focus-visible { outline: 2px solid var(--info); outline-offset: -2px; }
+.tk-code i { font-style: normal; color: var(--ink-3); }
+.tk-code-more {
+  all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 10px 16px; border-top: 1px solid var(--border); cursor: pointer;
+  font: 600 .875rem/1.4 var(--font); color: var(--ink-2); transition: background-color .15s, color .15s;
+}
+.tk-code-more:hover { background: var(--surface-2); color: var(--ink); }
+.tk-code-more:focus-visible { outline: 2px solid var(--info); outline-offset: -2px; border-radius: 0 0 13px 13px; }
+.tk-code-more::after { /* chevron, as on .fold: down when closed, up when open */
+  content: ''; flex: none; width: 7px; height: 7px; margin: -3px 4px 0 auto;
+  border-right: 2px solid var(--ink-3); border-bottom: 2px solid var(--ink-3); transform: rotate(45deg);
+}
+.tk-code-more[aria-expanded="true"]::after { margin-top: 3px; transform: rotate(-135deg); }
+.tk-code b { font-weight: 700; color: var(--code-val); } /* only values matter enough to be bold */
+.tk-code .sel { color: var(--code-sel); }
+.tk-code .prop { color: var(--code-prop); }
+.tk-code .val { color: var(--code-val); }
+.tk-code .str { color: var(--code-str); }
+@media (max-width: 760px) { .ft-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 420px) {
+  .ft-grid { gap: 10px; }
+  .ft-box { padding: 10px; }
+  .ft-tap { font-size: .875rem; }
+  .ft-clock { font-size: 1.5rem; }
+}
+@media (max-width: 340px) { /* the widest label, Unliking…, still fits two boxes side by side */
+  .ft-tap { font-size: .75rem; }
+}
 
 /* takeaway 4: moving a Kanban card from Backlog to In Progress, and the move failing */
 .kb-lane { align-items: stretch; }
@@ -1117,6 +1277,8 @@ h1 {
    and thin bar. */
 @media (pointer: coarse) {
   .pbtn { width: 44px; height: 44px; border-radius: 10px; }
+  .pswitch { height: 44px; border-radius: 10px; }
+  .tk-code-more { min-height: 44px; }
   .pbtn svg { width: 18px; height: 18px; }
   .ptoggle { width: 6.75em; }
   .pstep { height: 4rem; gap: 7px; }
@@ -1288,11 +1450,123 @@ h1 {
     </div>
   </section>
 
+  <section class="takeaway" id="takeaway-cancel" aria-labelledby="takeaway-cancel-title">
+    <div class="tk-hero">
+      <span class="tk-icon" data-icon="stop" aria-hidden="true"></span>
+      <div>
+        <h2 class="tk-big" id="takeaway-cancel-title">Make intent reversible.<a class="anchor" href="#takeaway-cancel" aria-label="Link to this takeaway">#</a></h2>
+        <p class="tk-sub">Let people change their mind and cancel their intent at any time, but make sure the <b>original intent</b> is <b>reverted durably</b> because you never know the state of the system on the other end of the cable.</p>
+      </div>
+    </div>
+
+    <div class="tk-example">
+      <div class="tk-player"></div>
+      <div class="tk-lanes cx-lanes">
+        <div class="tk-lane cx-lane" data-mode="intent"></div>
+      </div>
+    </div>
+
+    <div class="tk-example">
+      <p class="tk-close">In the worst case, it’s a <a href="https://en.wikipedia.org/wiki/Two_Generals%27_Problem" target="_blank" rel="noopener">Two Generals’ Problem</a> that only the next successful page refresh or view reload can resolve.<br>
+      Make reverting intent idempotent and therefore safe to repeat.</p>
+      <div class="tk-player"></div>
+      <div class="tk-lanes cx-lanes">
+        <div class="tk-lane tg-lane" data-mode="intent"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="takeaway" id="takeaway-animation" aria-labelledby="takeaway-animation-title">
+    <div class="tk-hero">
+      <span class="tk-icon" data-icon="fade" aria-hidden="true"></span>
+      <div>
+        <h2 class="tk-big" id="takeaway-animation-title">Inform without distracting.<a class="anchor" href="#takeaway-animation" aria-label="Link to this takeaway">#</a></h2>
+        <p class="tk-sub">Honest doesn’t have to mean noisy. Immediate intent is there to tell people what’s going on, so it should speak up only when there’s something worth telling, and never compete for their attention.</p>
+      </div>
+    </div>
+
+    <div class="tk-player"></div>
+
+    <div class="tk-lanes ft-lanes">
+      <div class="tk-lane ft-lane" data-mode="intent"></div>
+    </div>
+
+    <figure class="tk-code">
+      <figcaption>CSS</figcaption>
+      <pre tabindex="0"><code><i>/* The button has aria-busy="true" while its request
+   is in flight, and the class liked once it’s saved. */</i>
+
+<i>/* “Liking…”: hidden until it’s needed. When the
+   answer comes, it fades out from wherever it has
+   got to, as transitions start from the current value. */</i>
+<span class="sel">.like .liking</span> {
+  <span class="prop">opacity</span>: <span class="val">0</span>;
+  <span class="prop">transition</span>: <span class="val">opacity .2s</span>;
+}
+
+<i>/* Waiting: hold it back for 100 ms,
+   then fade it in gently */</i>
+<span class="sel">.like[aria-busy=<span class="str">"true"</span>] .liking</span> {
+  <span class="prop">opacity</span>: <span class="val">1</span>;
+  <span class="prop">transition</span>: <span class="val">opacity</span> <b>.25s ease-in-out .1s</b>;
+}
+
+<i>/* Loop only on waits over a second */</i>
+<span class="sel">.like[aria-busy=<span class="str">"true"</span>] .heart</span> {
+  <span class="prop">animation</span>: <span class="val">beat 1.1s</span> <b>1s</b> <span class="val">infinite</span>;
+}<span id="ft-code-more" hidden>
+
+<i>/* Liked: the heart pops and a ring bursts out of it, once */</i>
+<span class="sel">.like.liked .heart</span> {
+  <span class="prop">position</span>: <span class="val">relative</span>;
+  <span class="prop">animation</span>: <span class="val">pop .45s ease-out</span>;
+}
+<span class="sel">.like.liked .heart::after</span> {
+  <span class="prop">content</span>: <span class="str">''</span>;
+  <span class="prop">position</span>: <span class="val">absolute</span>;
+  <span class="prop">inset</span>: <span class="val">0</span>;
+  <span class="prop">border</span>: <span class="val">2px solid currentColor</span>;
+  <span class="prop">border-radius</span>: <span class="val">50%</span>;
+  <span class="prop">animation</span>: <span class="val">ring .56s cubic-bezier(.2, .7, .3, 1) forwards</span>;
+}
+
+<span class="sel">@keyframes beat</span> {
+  <span class="sel">13%</span> { <span class="prop">transform</span>: <span class="val">scale(1.22)</span>; }
+  <span class="sel">26%</span> { <span class="prop">transform</span>: <span class="val">scale(.97)</span>; }
+  <span class="sel">38%</span> { <span class="prop">transform</span>: <span class="val">scale(1.13)</span>; }
+  <span class="sel">55%</span> { <span class="prop">transform</span>: <span class="val">scale(1)</span>; }
+}
+<span class="sel">@keyframes pop</span> {
+  <span class="sel">35%</span> { <span class="prop">transform</span>: <span class="val">scale(1.4)</span>; }
+  <span class="sel">68%</span> { <span class="prop">transform</span>: <span class="val">scale(.9)</span>; }
+}
+<span class="sel">@keyframes ring</span> {
+  <span class="sel">from</span> { <span class="prop">transform</span>: <span class="val">scale(.2)</span>; <span class="prop">opacity</span>: <span class="val">.9</span>; <span class="prop">border-width</span>: <span class="val">7px</span>; }
+  <span class="sel">to</span> { <span class="prop">transform</span>: <span class="val">scale(1.7)</span>; <span class="prop">opacity</span>: <span class="val">0</span>; <span class="prop">border-width</span>: <span class="val">1px</span>; }
+}</span></code></pre>
+      <button class="tk-code-more" type="button" aria-expanded="false" aria-controls="ft-code-more"><span class="tk-code-more-t">Show all CSS</span></button>
+    </figure>
+
+    <div class="tk-research">
+      <details class="fold tk-group">
+        <summary>Animate smartly</summary>
+        <div class="fold-body">
+          <ul>
+            <li><b>Under 100 ms, the result is enough.</b> About 0.1 s is the limit for feeling that the system reacts instantly, so no special feedback is needed but the result. <a href="https://www.nngroup.com/articles/response-times-3-important-limits/" target="_blank" rel="noopener">Nielsen Norman Group, Response Times</a></li>
+            <li><b>Don’t loop for short waits.</b> For anything that takes less than a second, a looping animation is distracting. <a href="https://www.nngroup.com/articles/progress-indicators/" target="_blank" rel="noopener">Nielsen Norman Group, Progress Indicators</a></li>
+            <li><b>Start from where it is.</b> When a new value interrupts a CSS transition, the next one starts from the current, in-between value. <a href="https://drafts.csswg.org/css-transitions/#starting" target="_blank" rel="noopener">W3C, CSS Transitions</a></li>
+            <li><b>Make motion interruptible.</b> Fluid interfaces allow for constant redirection and interruption. <a href="https://developer.apple.com/videos/play/wwdc2018/803/" target="_blank" rel="noopener">Apple, Designing Fluid Interfaces</a></li>
+          </ul>
+        </div>
+      </details>
+    </div>
+  </section>
+
   <section class="takeaway" id="takeaway-4" aria-labelledby="takeaway-4-title">
     <div class="tk-hero">
       <span class="tk-icon" data-icon="sparkles" aria-hidden="true"></span>
       <div>
-        <h2 class="tk-big" id="takeaway-4-title">We don’t have to block interaction.<a class="anchor" href="#takeaway-4" aria-label="Link to this takeaway">#</a></h2>
+        <h2 class="tk-big" id="takeaway-4-title">Don’t block interaction.<a class="anchor" href="#takeaway-4" aria-label="Link to this takeaway">#</a></h2>
         <p class="tk-sub">There’s no need to freeze the board to remain honest: just show the intent on the card and keep the position. If it fails, return the card to its last confirmed position and explain what happened.</p>
       </div>
     </div>
@@ -1372,7 +1646,7 @@ h1 {
         <a class="btn" href="https://github.com/romshark/ux-immediate-intent/issues/new?template=harmless-use-case.yml" target="_blank" rel="noopener"><span data-icon="issue" aria-hidden="true"></span>File an issue</a>
       </div>
       <details class="cta-sub cta-ps">
-        <summary>P.S. Even dropping a “like” <span class="ps-more">is not harmless</span>.</summary>
+        <summary>P.S. Even a lost “like” <span class="ps-more">is not harmless</span>.</summary>
         <div class="ps-body">
           <p class="ps-side">Receiving side</p>
           <ul>
@@ -1425,6 +1699,21 @@ h1 {
     wifi: stroke('<path d="M2.5 8.8a14 14 0 0 1 19 0M5.8 12.3a9 9 0 0 1 12.4 0M9.1 15.7a4.3 4.3 0 0 1 5.8 0M12 19.2h.01"/>'),
     wifiOff: stroke('<path d="M2.5 8.8a14 14 0 0 1 19 0M5.8 12.3a9 9 0 0 1 12.4 0M9.1 15.7a4.3 4.3 0 0 1 5.8 0M12 19.2h.01M3.5 3.5l17 17"/>'),
     cloudOff: stroke('<path d="M7 18.5h10a3.8 3.8 0 0 0 .7-7.54A5.6 5.6 0 0 0 7 9.6a4.45 4.45 0 0 0 0 8.9z"/><path d="M3.5 3.5l17 17"/>'),
+    // The cancel takeaway's headline icon: a request in flight (a ring, partly done) and the
+    // stop button in it that cancels it.
+    stop: `<svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2.6" opacity=".25"/>
+      <path d="M12 2.5A9.5 9.5 0 1 1 3.77 16.75" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+      <rect x="8.4" y="8.4" width="7.2" height="7.2" rx="1.6" fill="currentColor"/>
+    </svg>`,
+    // The animation takeaway's headline icon: a solid dot within three ever fainter circles, a fade.
+    // The circles stack, so each ring shows the opacity of all the circles under it.
+    fade: `<svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="11.4" fill="currentColor" opacity=".12"/>
+      <circle cx="12" cy="12" r="8.8" fill="currentColor" opacity=".18"/>
+      <circle cx="12" cy="12" r="6.2" fill="currentColor" opacity=".3"/>
+      <circle cx="12" cy="12" r="3.6" fill="currentColor"/>
+    </svg>`,
     // Takeaway 5's headline icon: a queue, changes waiting in line, the front one heading out.
     queue: `<svg viewBox="0 0 24 24" aria-hidden="true">
       <rect x="1" y="6" width="5.2" height="12" rx="1.8" fill="currentColor" opacity=".25"/>
@@ -1558,6 +1847,41 @@ h1 {
     { opacity: 1, transform: 'translate(6px,8px) scale(1)', offset: .7 },
     { opacity: 0, transform: 'translate(14px,18px) scale(1)' },
   ];
+  // Bring the pointer in over a Like button…
+  const pointerIn = (cursor) =>
+    cursor.animate(CURSOR_IN, { duration: 450, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
+  // …and click it: the pointer presses and drifts off, the button gives a little, and a ripple
+  // spreads behind its heart (in `fx`, the heart's box). To click again `nextMs` later, the
+  // pointer stays: it presses, eases off a little, and comes back just in time.
+  const CURSOR_PRESS = [
+    { opacity: 1, transform: 'translate(0,0) scale(1)' },
+    { opacity: 1, transform: 'translate(0,0) scale(.8)', offset: .43 },
+    { opacity: 1, transform: 'translate(0,0) scale(1)' },
+  ];
+  const CURSOR_OFF = [7, 9]; // where the pointer eases off to between two clicks, in px
+  const cursorPose = (x, y, s = 1) => ({ opacity: 1, transform: `translate(${x}px, ${y}px) scale(${s})`, easing: 'ease-in-out' });
+  function cursorBetween(ms) { // for two clicks `ms` apart, at least 450
+    const p = cursorPose, away = 300 + (ms - 300) * .35, back = ms - (ms - 300) * .35;
+    return [
+      { ...p(0, 0), offset: 0 }, { ...p(0, 0, .8), offset: 150 / ms }, { ...p(0, 0), offset: 300 / ms }, // press
+      { ...p(...CURSOR_OFF), offset: away / ms }, { ...p(...CURSOR_OFF), offset: back / ms }, // ease off a little, wait
+      { ...p(0, 0), offset: 1 }, // and back for the next click
+    ];
+  }
+  function clickWith(cursor, btn, fx, nextMs = 0) {
+    btn.animate(
+      [{ transform: 'scale(1)' }, { transform: 'scale(.93)', offset: .35 }, { transform: 'scale(1)' }],
+      { duration: 300, easing: 'ease-out' });
+    const r = document.createElement('span');
+    r.className = 'ripple';
+    fx.appendChild(r);
+    r.animate(
+      [{ transform: 'translate(-50%,-50%) scale(.3)', opacity: .35 }, { transform: 'translate(-50%,-50%) scale(1.5)', opacity: 0 }],
+      { duration: 520, easing: 'ease-out' }).onfinish = () => r.remove();
+    if (nextMs >= 450) cursor.animate(cursorBetween(nextMs), { duration: nextMs, fill: 'forwards' });
+    else if (nextMs) cursor.animate(CURSOR_PRESS, { duration: 350, easing: 'ease-out', fill: 'forwards' });
+    else cursor.animate(CURSOR_TAP, { duration: 1000, easing: 'ease-out', fill: 'forwards' });
+  }
 
   // A like-chip heart built from two halves split along CRACK, so it can break (see breakChip).
   // `uid` keeps its clip-path ids unique on the page.
@@ -2104,22 +2428,8 @@ h1 {
       }
     }
 
-    cursorIn() {
-      this.cursorEl.animate(CURSOR_IN, { duration: 450, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
-    }
-
-    tap() {
-      this.btn.animate(
-        [{ transform: 'scale(1)' }, { transform: 'scale(.93)', offset: .35 }, { transform: 'scale(1)' }],
-        { duration: 300, easing: 'ease-out' });
-      const r = document.createElement('span');
-      r.className = 'ripple';
-      this.fx.appendChild(r);
-      r.animate(
-        [{ transform: 'translate(-50%,-50%) scale(.3)', opacity: .35 }, { transform: 'translate(-50%,-50%) scale(1.5)', opacity: 0 }],
-        { duration: 520, easing: 'ease-out' }).onfinish = () => r.remove();
-      this.cursorEl.animate(CURSOR_TAP, { duration: 1000, easing: 'ease-out', fill: 'forwards' });
-    }
+    cursorIn() { pointerIn(this.cursorEl); }
+    tap() { clickWith(this.cursorEl, this.btn, this.fx); }
 
     // The pointer's press, and the UI's reaction: Liked right away, or Liking… until confirmed.
     tapLike() {
@@ -2855,6 +3165,504 @@ h1 {
     finish() { this.out.classList.add('show'); }
   }
 
+  // ---------- takeaway “Make intent reversible”: a like, taken back while its answer is stuck ----------
+  // The post from the scenarios, not liked yet. The like reaches the server and is saved, but the
+  // answer stalls on the way back. The user taps again: the app can't know whether the like was
+  // saved, so it doesn't pretend it wasn't. It stops waiting, sends the unlike, and shows
+  // Unliking… until the server confirms. Only then is it plain Like again.
+  function cancelHTML({ liked, note, reload }) {
+    return `
+      <div class="post">
+        <div class="post-head">
+          <div class="avatar" aria-hidden="true">SC</div>
+          <div><div class="name">Spongevibe Codepants</div><div class="meta">@spongevibe · 2h</div></div>
+        </div>
+        <p class="post-text">Shipped optimistic likes today. Instant, and occasionally persistent 🚀</p>
+        <div class="actions">
+          <span class="like static" data-state="${liked ? 'liked' : 'idle'}"><span class="heart-wrap"><span class="heart">${heartSvg}</span></span><span class="label">${liked ? 'Liked' : 'Like'}</span></span>
+          <span class="count">${liked ? 42 : 41} likes</span>
+        </div>
+        ${note ? '<div class="note"><span class="note-in"></span></div>' : ''}
+        ${reload ? `<div class="cx-reload" aria-hidden="true"><span>${ICON.replay}Reloading…</span></div>` : ''}
+      </div>
+      <div class="net">
+        <div class="net-row">
+          <div class="node client"><div class="node-box">${ICON.browser}<span class="badge"></span></div><span class="node-label">Browser</span></div>
+          <div class="wire"><div class="track"></div></div>
+          <div class="node server"><div class="node-box">${ICON.server}<span class="spin"></span><span class="badge"></span></div><span class="node-label">Server</span></div>
+          <span class="timer"></span>
+        </div>
+      </div>
+      <div class="truth">
+        <div class="tcol"><span class="tk">User sees</span><span class="tv" data-k="ui"></span></div>
+        <span class="tsym"></span>
+        <div class="tcol"><span class="tk">Server state</span><span class="tv" data-k="srv"></span></div>
+        <span class="tflag"></span>
+      </div>
+      <span class="p-cursor">${ICON.cursor}</span>`;
+  }
+
+  // The steps: [label, ms, what happens (`at` is relative to the step's start)]. Messages move
+  // along the wire from 0 (the browser) to 1 (the server).
+  const CX_TAP = 450; // when the pointer, once in, taps
+  const CX_PLAN = [
+    ['User taps the like button', 1400, (l, at) => {
+      at(0, () => l.reach());
+      at(CX_TAP, () => { l.tap('Liking…'); l.send('POST /like', 'req', 0); l.fly(.45, 950); });
+    }],
+    ['The request reaches the server', 1000, (l, at) => {
+      at(0, () => l.fly(1, 900));
+      at(900, () => l.arrive());
+    }],
+    ['The server saves it and responds', 1600, (l, at) => {
+      at(650, () => l.saved('liked'));
+      // the answer slows down and stops halfway, where it will stall
+      at(750, () => { l.send('200 OK', 'ok', 1); l.fly(.5, 850, 'cubic-bezier(.2,.65,.35,1)'); });
+    }],
+    ['The response stalls', 1500, (l, at) => {
+      at(0, () => l.stall());
+    }],
+    ['User decides to cancel the intent', 1300, (l, at) => {
+      at(0, () => l.reach());
+      at(CX_TAP, () => l.tap('Unliking…'));
+    }],
+    ['The app or browser cancel the request', 1200, (l, at) => {
+      at(0, () => l.abort());
+    }],
+    ['Send unlike intent to revert original intent for sure', 2600, (l, at) => {
+      at(0, () => { l.send('DELETE /like', 'req', 0); l.fly(1, 900); });
+      at(900, () => l.arrive());
+      at(1500, () => l.saved('idle'));
+      at(1600, () => { l.send('200 OK', 'ok', 1); l.fly(0, 900); });
+    }],
+    ['Confirmed: not liked', 1000, (l, at) => {
+      at(0, () => l.confirmed());
+    }],
+  ];
+  // Player steps from a plan. The timer counts from the first tap, across the steps, until the
+  // last one.
+  function postSteps(plan) {
+    const elapsed = (i) => plan.slice(0, i).reduce((sum, [, ms]) => sum + ms, -CX_TAP);
+    return plan.map(([label, ms, run], i) => ({
+      label, ms,
+      run(l, at) {
+        if (i === 0) at(CX_TAP, () => l.timerTo(0, ms - CX_TAP));
+        else if (i < plan.length - 1) at(0, () => l.timerTo(elapsed(i), elapsed(i) + ms));
+        run(l, at);
+      },
+    }));
+  }
+  const CANCEL_STEPS = postSteps(CX_PLAN);
+
+  class CancelLane {
+    static start = { liked: false, note: false }; // the post: liked or not, with a note line or not
+    constructor(el) {
+      this.el = el;
+      el.innerHTML = '<div class="lane-body"></div>';
+      this.body = el.firstElementChild;
+      this.reset();
+    }
+    reset() {
+      cancelAnimationFrame(this.timerRaf);
+      const start = this.constructor.start;
+      this.body.innerHTML = cancelHTML(start);
+      const q = (s) => this.body.querySelector(s);
+      this.post = q('.post'); this.btn = q('.like'); this.heart = q('.heart'); this.fx = q('.heart-wrap'); this.labelEl = q('.label');
+      this.countEl = q('.count'); this.noteEl = q('.note'); this.noteIn = q('.note-in'); this.reloadEl = q('.cx-reload');
+      this.cursor = q('.p-cursor'); this.wire = q('.wire'); this.timerEl = q('.timer'); this.truthEl = q('.truth');
+      this.cli = q('.node.client'); this.srv = q('.node.server');
+      this.like = this.server = start.liked ? 'liked' : 'idle'; // for renderTruth
+      this.pound = null; this.msg = null; this.wobble = null;
+      this.renderTruth({}, false);
+    }
+    // Borrowed from Cell: they only use the nodes, the timer and the truth row.
+    ping(...a) { Cell.prototype.ping.apply(this, a); }
+    timerTo(...a) { Cell.prototype.timerTo.apply(this, a); }
+    renderTruth(...a) { Cell.prototype.renderTruth.apply(this, a); }
+
+    // The pointer comes in, its tip on the heart, and taps: Liking… or Unliking…, while it waits.
+    reach() {
+      const l = this.el.getBoundingClientRect(), h = this.fx.getBoundingClientRect();
+      this.cursor.style.left = `${h.left - l.left + h.width / 2 - 3}px`;
+      this.cursor.style.top = `${h.top - l.top + h.height / 2 - 2}px`;
+      pointerIn(this.cursor);
+    }
+    tap(label) {
+      clickWith(this.cursor, this.btn, this.fx);
+      this.like = 'pending';
+      this.btn.dataset.state = 'pending';
+      swap(this.labelEl, label);
+      if (!this.pound) this.pound = loop(this.heart, BEAT, { duration: 1100 });
+      this.renderTruth();
+    }
+    // A message (`kind` req or ok) on the wire at `at`; fly() moves it on to `to` over `ms`.
+    send(label, kind, at) {
+      const p = document.createElement('div');
+      p.className = `packet ${kind}`;
+      p.innerHTML = `<span class="pk">${label}</span>`;
+      p.style.left = `${at * 100}%`;
+      this.wire.appendChild(p);
+      p.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150 });
+      this.msg = { p, at };
+    }
+    fly(to, ms, easing = 'linear') {
+      const m = this.msg;
+      m.p.animate([{ left: `${m.at * 100}%` }, { left: `${to * 100}%` }], { duration: ms, easing, fill: 'forwards' });
+      this.wire.classList.remove('flow-r', 'flow-l', 'stuck');
+      this.wire.classList.add(to > m.at ? 'flow-r' : 'flow-l');
+      m.at = to;
+    }
+    // The message is gone from the wire: it got where it was going, or was dropped.
+    clear(drop = false) {
+      const { p } = this.msg;
+      this.msg = null;
+      this.wire.classList.remove('flow-r', 'flow-l', 'stuck');
+      const frames = drop
+        ? [{ transform: 'translateY(0) rotate(0)', opacity: 1 }, { transform: 'translateY(-2px) rotate(-4deg)', opacity: 1, offset: .25 }, { transform: 'translateY(16px) rotate(-16deg)', opacity: 0 }]
+        : [{ opacity: 1 }, { opacity: 0 }];
+      (drop ? p.querySelector('.pk') : p).animate(frames, { duration: drop ? 1000 : 150, easing: 'ease-in', fill: 'forwards' }).onfinish = () => p.remove();
+    }
+    // The request reaches the server, which gets to work.
+    arrive() {
+      this.clear();
+      this.srv.classList.remove('ok');
+      this.srv.querySelector('.badge').textContent = '';
+      this.srv.classList.add('busy');
+      this.ping(this.srv, 'var(--info)');
+    }
+    // The server has saved it: liked, or not liked.
+    saved(state) {
+      this.srv.classList.remove('busy');
+      this.srv.classList.add('ok');
+      this.srv.querySelector('.badge').textContent = '✓';
+      this.ping(this.srv, 'var(--good)');
+      this.server = state;
+      this.renderTruth();
+    }
+    stall() {
+      this.msg.p.classList.add('stuck');
+      this.wire.classList.add('stuck');
+      this.wobble = loop(this.msg.p.querySelector('.pk'),
+        [{ transform: 'translateY(0)' }, { transform: 'translateY(-3px)' }, { transform: 'translateY(0)' }],
+        { duration: 900, easing: 'ease-in-out' });
+    }
+    // The message is lost on its way.
+    lose() {
+      this.msg.p.classList.add('dead');
+      this.clear(true);
+    }
+    // The app stops waiting for the like's answer: it was saved or not, the unlike settles it.
+    abort() {
+      this.wobble?.cancel();
+      this.wobble = null;
+      this.msg.p.classList.remove('stuck');
+      this.msg.p.classList.add('dead', 'aborted');
+      this.clear(true);
+    }
+    // The unlike's answer is in: not liked, for sure. Only now is it plain Like again.
+    confirmed() {
+      cancelAnimationFrame(this.timerRaf);
+      this.clear();
+      this.ping(this.cli, 'var(--good)');
+      this.like = 'idle';
+      this.btn.dataset.state = 'idle';
+      swap(this.labelEl, 'Like');
+      this.settleHeart();
+      this.renderTruth({ final: true });
+    }
+    // The heart stops beating, from wherever it is.
+    settleHeart() {
+      if (!this.pound) return;
+      const from = getComputedStyle(this.heart).transform;
+      this.pound.cancel();
+      this.pound = null;
+      this.heart.animate([{ transform: from === 'none' ? 'scale(1)' : from }, { transform: 'scale(.86)', offset: .5 }, { transform: 'scale(1)' }],
+        { duration: 420, easing: 'ease-out' });
+    }
+  }
+
+  // The second example, the worst case: the post is liked, and the user takes it back. The server
+  // unlikes it, but its answer is lost, and so is the answer to the retry. The app can't tell
+  // what the server has (the Two Generals' Problem), so it says so; a page refresh or view
+  // reload asks the server, and shows the truth.
+  const CX_SLOWING = 'cubic-bezier(.2,.65,.35,1)';
+  const GENERALS_STEPS = postSteps([
+    ['User taps to unlike', 1700, (l, at) => {
+      at(0, () => l.reach());
+      at(CX_TAP, () => { l.tap('Unliking…'); l.send('DELETE /like', 'req', 0); l.fly(1, 800); });
+      at(CX_TAP + 800, () => l.arrive()); // the server gets to work
+    }],
+    ['The server unlikes it, but the response is lost', 1500, (l, at) => {
+      at(400, () => l.saved('idle'));
+      at(500, () => { l.send('200 OK', 'ok', 1); l.fly(.5, 700, CX_SLOWING); });
+      at(1200, () => l.lose());
+    }],
+    ['Retry succeeds but its response is lost too', 2700, (l, at) => { // the user taps Unliking…: the same unlike again, safe to repeat
+      at(0, () => l.reach());
+      at(CX_TAP, () => { l.tap('Unliking…'); l.send('DELETE /like', 'req', 0); l.fly(1, 800); });
+      at(CX_TAP + 800, () => l.arrive());
+      at(CX_TAP + 1200, () => l.saved('idle'));
+      at(CX_TAP + 1300, () => { l.send('200 OK', 'ok', 1); l.fly(.5, 700, CX_SLOWING); });
+      at(CX_TAP + 2000, () => l.lose());
+    }],
+    ['The app gives up and says that’s the best it can do', 1400, (l, at) => {
+      at(0, () => l.giveUp());
+    }],
+    ['A page refresh or view reload finally shows the truth', 2400, (l, at) => {
+      at(0, () => { l.refresh(); l.send('GET /like', 'req', 0); l.fly(1, 800); });
+      at(800, () => l.arrive());
+      at(1100, () => { l.saved(l.server); l.send('200 OK', 'ok', 1); l.fly(0, 800); }); // nothing changes there
+      at(1900, () => l.confirmed());
+    }],
+  ]);
+
+  class GeneralsLane extends CancelLane {
+    static start = { liked: true, note: true, reload: true };
+    // Every answer was lost: the app can't tell what the server has, and doesn't pretend it can.
+    // It's still Unliking…, in the warning's yellow; nothing is on its way anymore, so the heart
+    // stops beating.
+    giveUp() {
+      this.settleHeart();
+      this.btn.classList.add('unsure');
+      this.noteEl.className = 'note show warn';
+      swap(this.noteIn, `${ICON.warn}<span>Something went wrong. Please refresh page to check.</span>`, true);
+      this.renderTruth({ kind: 'warn', sym: '?', text: 'Can’t tell' });
+    }
+    // The page reloads: it asks the server what it has, and shows the post again once it knows.
+    refresh() {
+      this.reloadEl.classList.add('show');
+      this.noteEl.className = 'note';
+      this.ping(this.cli, 'var(--info)');
+    }
+    // The answer is in: the reloaded post, its button and its count show what the server has.
+    confirmed() {
+      this.btn.classList.remove('unsure');
+      super.confirmed();
+      swap(this.countEl, '41 likes');
+      this.reloadEl.classList.remove('show');
+    }
+  }
+
+  // ---------- takeaway “Inform without distracting”: likes answered at different speeds, failing, or taken back ----------
+  // A chip is drawn from the time since the first click alone (see ftWeights), not from
+  // transitions, so the demo runs at real speed or in slow motion and looks the same either way.
+  const FT = {
+    hold: 100,   // the intent waits this long: anything faster feels instant
+    fade: 250,   // then fades in, slowly at first
+    loop: 1000,  // the heart only starts to beat on waits over a second…
+    loopIn: 300, // …and grows into it
+    settle: 300, // the answer takes over from wherever the intent has got to
+    pop: 450, ring: 560, beat: 1100,
+  };
+  // Keyframes as [offset, value]: the heart's beat (see BEAT), and its pop when liked.
+  const FT_BEAT = [[0, 1], [.13, 1.22], [.26, .97], [.38, 1.13], [.55, 1], [1, 1]];
+  const FT_POP = [[0, 1], [.35, 1.4], [.68, .9], [1, 1]];
+  const smooth = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+  const easeOut = (x) => 1 - (1 - Math.min(1, Math.max(0, x))) ** 3;
+  // The value of `keys` at progress `x`, eased between keyframes.
+  function keyed(keys, x) {
+    let i = 1;
+    while (i < keys.length - 1 && x > keys[i][0]) i++;
+    const [x0, v0] = keys[i - 1], [x1, v1] = keys[i];
+    return v0 + (v1 - v0) * smooth((x - x0) / (x1 - x0));
+  }
+
+  // Each box: its label, what its head says (its response time unless given), and its clicks,
+  // in ms after the first one. A click asks to like, or to `unlike`, and its server answers at
+  // `answer`, with `error` if it fails, or not at all. A click supersedes the one before it: that
+  // one's answer, if it comes later, is ignored.
+  const FT_BOXES = [
+    { kind: 'Regular delay', clicks: [{ at: 0, answer: 50 }] },
+    { kind: 'Small jitter', clicks: [{ at: 0, answer: 120 }] },
+    { kind: 'Short hiccup', clicks: [{ at: 0, answer: 400 }] },
+    { kind: 'Unusual delay', clicks: [{ at: 0, answer: 1500 }] },
+    { kind: 'Fast failure', clicks: [{ at: 0, answer: 40, error: 'Please try again later.' }] },
+    { kind: 'Server error', clicks: [{ at: 0, answer: 1000, error: 'Please try again later.' }] },
+    // liked at 50 ms, then taken back: the unlike gets the same intent, reversed
+    { kind: 'Changed mind', head: 'undo at 500 ms', clicks: [{ at: 0, answer: 50 }, { at: 500, answer: 900, unlike: true }] },
+    // still unanswered at 1000 ms, then taken back: the like may have been saved, so the unlike
+    // settles it, and it says Unliking… until then
+    { kind: 'Gave up waiting', head: 'undo at 1000 ms', clicks: [{ at: 0 }, { at: 1000, answer: 1400, unlike: true }] },
+  ];
+  // A chip's states: Like, Liking…, Liked and Unliking….
+  const FT_STATES = ['idle', 'pend', 'done', 'unpend'];
+  // What a box's clicks make its chip do: `targets`, the states it heads for and when (sorted),
+  // each taking over from wherever the chip is at that moment; and `waits`, each click's wait
+  // for its answer (for the heartbeat). Only the intent is held back, never an answer.
+  function ftScript(b) {
+    const targets = [], waits = [];
+    b.clicks.forEach((c, i) => {
+      const like = !c.unlike;
+      const next = b.clicks[i + 1]?.at ?? Infinity;
+      const answered = c.answer !== undefined && c.answer < next;
+      const end = answered ? c.answer : next;
+      const intent = like ? 'pend' : 'unpend';
+      if (end > c.at + FT.hold) targets.push({ at: c.at + FT.hold, to: intent, ms: FT.fade });
+      waits.push({ state: intent, from: c.at, end });
+      if (answered) {
+        const done = like !== Boolean(c.error); // a failed unlike leaves it liked
+        targets.push({ at: c.answer, to: done ? 'done' : 'idle', ms: FT.settle, pop: like && !c.error, error: c.error });
+      }
+    });
+    return { targets: targets.sort((x, y) => x.at - y.at), waits };
+  }
+  // The weights of a chip's states (they add up to 1) `t` ms after the first click.
+  function ftWeights(t, targets) {
+    const blend = (seg, time) => {
+      const k = smooth((time - seg.at) / seg.ms);
+      return Object.fromEntries(FT_STATES.map((s) => [s, seg.from[s] * (1 - k) + (s === seg.to ? k : 0)]));
+    };
+    let seg = null;
+    for (const g of targets) {
+      if (g.at > t) break;
+      seg = { ...g, from: seg ? blend(seg, g.at) : { idle: 1, pend: 0, done: 0, unpend: 0 } };
+    }
+    return seg ? blend(seg, t) : { idle: 1, pend: 0, done: 0, unpend: 0 };
+  }
+
+  const ftBoxHTML = (b) => `
+    <div class="ft-box">
+      <div class="ft-head"><span class="ft-kind">${b.kind}</span><span class="ft-ms">${b.head ?? `${b.clicks[0].answer} ms`}</span></div>
+      <div class="ft-ui" aria-hidden="true"><span class="ft-tap"><span class="ft-like">
+        <span class="ft-heart-wrap"><span class="ft-ring"></span><span class="ft-heart">${heartSvg}</span></span>
+        <span class="ft-label"><span>Like</span><span>Liking…</span><span>Liked</span><span>Unliking…</span></span>
+      </span><span class="cursor">${ICON.cursor}</span></span></div>
+      <p class="ft-msg">${b.clicks.filter((c) => c.error).map((c) => `${ICON.warn}<span>${c.error}</span>`).join('')}</p>
+    </div>`;
+
+  // Slow motion, switched on in the player bar. It slows the clock most around 100 ms, where
+  // the intent starts to show, and less later on: [ms after the tap, real ms per ms], eased
+  // between them.
+  let ftSlow = false;
+  const FT_END = 2100; // by then the last like has settled
+  const FT_WARP = [[0, 20], [150, 20], [400, 6], [900, 2.5], [FT_END, 2]];
+  // Real ms into a slow-motion run at each ms after the tap, for ftClock() to look up.
+  const FT_REAL = (() => {
+    const factor = (t) => {
+      let i = 1;
+      while (i < FT_WARP.length - 1 && t > FT_WARP[i][0]) i++;
+      const [t0, f0] = FT_WARP[i - 1], [t1, f1] = FT_WARP[i];
+      return f0 * (f1 / f0) ** smooth((t - t0) / (t1 - t0)); // eased in log space: no sudden jolts
+    };
+    const real = [0];
+    for (let t = 0; t < FT_END; t++) real.push(real[t] + factor(t + .5));
+    return real;
+  })();
+  const ftRunMs = () => (ftSlow ? FT_REAL[FT_END] : FT_END);
+  // The clock (ms after the tap), `ms` real ms into a run.
+  function ftClock(ms) {
+    if (ms >= ftRunMs()) return FT_END;
+    if (!ftSlow) return ms;
+    let lo = 0, hi = FT_END;
+    while (hi - lo > 1) {
+      const mid = (lo + hi) >> 1;
+      if (FT_REAL[mid] <= ms) lo = mid; else hi = mid;
+    }
+    return lo + (ms - FT_REAL[lo]) / (FT_REAL[lo + 1] - FT_REAL[lo]);
+  }
+
+  // A single step: a pointer comes in over every Like and they all click at once; the answers
+  // follow, and some boxes click again. The pointers move in real time, also in slow motion:
+  // they click and are gone before the first answer, instead of hanging over the hearts. One
+  // that clicks again soon (by real time) stays for it, easing off a little in between (see
+  // clickWith); otherwise it leaves and comes back. It autoplays at
+  // real speed (under 3 s), and runs in slow motion only when you switch it on, so it never runs
+  // long by itself (WCAG 2.2.2).
+  const FT_CLICK = 500; // when the pointers click, once they're in
+  const FT_STAY = 1200; // a pointer that clicks again within this many real ms stays for it
+  const ftRealMs = (t) => (ftSlow ? FT_REAL[Math.round(t)] : t); // real ms into a run at `t`
+  const FT_STEPS = [
+    { label: 'Likes, failures and second thoughts', get ms() { return FT_CLICK + ftRunMs() + 300; },
+      run(l, at) { l.script(at); } },
+  ];
+  const FT_PLAYER = {
+    simple: true,
+    switches: [{ label: 'Slow motion', get: () => ftSlow, set: (on) => { ftSlow = on; } }],
+  };
+
+  class FlickerFreeLane {
+    constructor(el) {
+      this.el = el;
+      el.innerHTML = laneShell('intent');
+      this.body = el.querySelector('.lane-body');
+      this.reset();
+    }
+
+    reset() {
+      cancelAnimationFrame(this.raf);
+      this.body.innerHTML = `
+        <div class="ft-top"><span class="ft-clock">${ICON.clock}<span><span class="ft-t">0</span><small>ms</small></span></span></div>
+        <div class="ft-grid">${FT_BOXES.map(ftBoxHTML).join('')}</div>`;
+      this.clock = this.body.querySelector('.ft-t');
+      this.boxes = [...this.body.querySelectorAll('.ft-box')].map((el, i) => ({
+        ...FT_BOXES[i], ...ftScript(FT_BOXES[i]), el,
+        chip: el.querySelector('.ft-like'), fx: el.querySelector('.ft-heart-wrap'), cursor: el.querySelector('.cursor'),
+      }));
+      this.setTime(0);
+    }
+
+    // The pointers come in, one over each Like, and click all at once, which starts the clock.
+    // Then each one clicks again when its box says so (see FT_STAY).
+    script(at) {
+      at(0, () => this.boxes.forEach((b) => pointerIn(b.cursor)));
+      at(FT_CLICK, () => {
+        for (const b of this.boxes) {
+          const again = b.clicks[1] && ftRealMs(b.clicks[1].at);
+          clickWith(b.cursor, b.chip, b.fx, again !== undefined && again <= FT_STAY ? again : 0);
+        }
+        this.play();
+      });
+      for (const b of this.boxes) {
+        for (const c of b.clicks.slice(1)) {
+          const ms = FT_CLICK + ftRealMs(c.at);
+          if (ftRealMs(c.at) > FT_STAY) at(ms - 450, () => pointerIn(b.cursor));
+          at(ms, () => clickWith(b.cursor, b.chip, b.fx));
+        }
+      }
+    }
+    // Run the clock from the click until every like has settled (see ftClock).
+    play() {
+      cancelAnimationFrame(this.raf);
+      if (FAST) { this.setTime(FT_END); return; }
+      const t0 = performance.now();
+      const tick = (now) => {
+        const t = ftClock(now - t0);
+        this.setTime(t);
+        if (t < FT_END) this.raf = requestAnimationFrame(tick);
+      };
+      this.raf = requestAnimationFrame(tick);
+    }
+    // Show every box as it is `t` ms after the tap.
+    setTime(t) {
+      this.clock.textContent = String(Math.round(t));
+      for (const b of this.boxes) this.draw(b, t);
+    }
+    draw(b, t) {
+      const w = ftWeights(t, b.targets);
+      const waiting = w.pend + w.unpend; // Liking… and Unliking… look alike, but for the label
+      const fill = waiting + w.done;
+      const set = (k, v, unit = '') => b.el.style.setProperty(`--${k}`, `${+v.toFixed(4)}${unit}`);
+      for (const s of FT_STATES) set(`w-${s}`, w[s]); // not --pend: that's the page's grey
+      set('pmix', w.idle + waiting > 0 ? waiting / (w.idle + waiting) : 0);
+      set('fill', fill); set('fmix', fill > 0 ? w.done / fill : 0);
+      // the heart beats on a wait over a second, as strongly as that wait's intent shows
+      let hs = 1;
+      for (const x of b.waits) {
+        const amp = w[x.state] * smooth((Math.min(t, x.end) - x.from - FT.loop) / FT.loopIn);
+        if (amp) hs += (keyed(FT_BEAT, ((t - x.from - FT.loop) % FT.beat) / FT.beat) - 1) * amp;
+      }
+      const liked = b.targets.find((g) => g.pop); // its pop and ring burst
+      if (liked && t >= liked.at) hs *= keyed(FT_POP, (t - liked.at) / FT.pop);
+      set('hs', hs);
+      const failed = b.targets.find((g) => g.error); // its message comes in
+      set('err', failed && t >= failed.at ? smooth((t - failed.at) / FT.settle) : 0);
+      const ring = liked ? (t - liked.at) / FT.ring : -1;
+      const ringOn = ring >= 0 && ring < 1;
+      set('ring-s', .2 + 1.5 * easeOut(ring)); set('ring-o', ringOn ? .9 * (1 - ring) : 0);
+      set('ring-w', ringOn ? 7 - 6 * ring : 1, 'px');
+    }
+  }
+
   // ---------- takeaway 4: moving two Kanban cards; one move fails ----------
   const KB_OUT = {
     optimistic: ['bad', '✗ Showed both as done, then took one back'],
@@ -3365,12 +4173,16 @@ h1 {
   // Runs one section's steps on all its units (the two sides of a comparison) in lockstep.
   // While playing it moves on after each step; paused, it holds at the end of the current one.
   // Jumping to a step rebuilds the units, applies the earlier steps instantly, then animates it.
+  // `simple`: only a Play/Replay button, plus `switches` ({ label, get, set }): toggles that
+  // replay from the start when flipped. For short animations, where steps would be overkill.
   class Player {
-    constructor(steps, units, host, { section, makeCtx = () => ({}) } = {}) {
+    constructor(steps, units, host, { section, makeCtx = () => ({}), simple = false, switches = [] } = {}) {
       this.steps = steps;
       this.units = units;
       this.section = section;
       this.makeCtx = makeCtx;
+      this.simple = simple;
+      this.switches = switches;
       this.ctx = makeCtx();
       this.i = -1;          // current step; -1 before the first run
       this.held = false;    // the current step has finished
@@ -3456,6 +4268,7 @@ h1 {
 
     // Controls: prev · play/pause · next · one segment per step · "2/5 · label" · replay.
     addView(host) {
+      if (this.simple) return this.addSimpleView(host);
       const segs = this.steps.map((s, j) =>
         `<button class="pstep" type="button" data-i="${j}" title="${j + 1}. ${s.label}" aria-label="Step ${j + 1}: ${s.label}"><span class="pidx" aria-hidden="true">${j + 1}</span><span class="pbar"><span class="pfill"></span></span></button>`).join('');
       host.innerHTML = `
@@ -3485,6 +4298,24 @@ h1 {
       this.views.push(view);
       this.render();
     }
+    // Controls for a `simple` player: Play/Replay · switches.
+    addSimpleView(host) {
+      const sw = this.switches.map((s, j) =>
+        `<button class="pswitch" type="button" role="switch" aria-checked="false" data-sw="${j}"><span class="pswitch-track" aria-hidden="true"></span>${s.label}</button>`).join('');
+      host.innerHTML = `<div class="player" role="group" aria-label="Animation"><button class="pbtn ptoggle" type="button" data-act="replay"></button>${sw}</div>`;
+      const root = host.firstElementChild;
+      const view = { simple: true, toggle: root.querySelector('[data-act]'), switches: [...root.querySelectorAll('.pswitch')] };
+      root.addEventListener('click', (e) => {
+        const el = e.target.closest('.pswitch');
+        if (el) {
+          const s = this.switches[+el.dataset.sw];
+          s.set(!s.get());
+        }
+        if (el || e.target.closest('[data-act]')) this.replay();
+      });
+      this.views.push(view);
+      this.render();
+    }
 
     // What the play/pause button offers right now: [icon, label].
     toggleFace() {
@@ -3497,6 +4328,13 @@ h1 {
     render(entering = false) {
       const i = this.i;
       for (const v of this.views) {
+        if (v.simple) {
+          const [icon, label] = i < 0 ? [PICON.play, 'Play'] : [ICON.replay, 'Replay'];
+          v.toggle.innerHTML = `${icon}<span class="pt-label">${label}</span>`;
+          v.toggle.setAttribute('aria-label', label === 'Replay' ? 'Replay from the start' : label);
+          v.switches.forEach((el, j) => el.setAttribute('aria-checked', String(this.switches[j].get())));
+          continue;
+        }
         const [icon, label] = this.toggleFace();
         v.toggle.innerHTML = `${icon}<span class="pt-label">${label}</span>`;
         v.toggle.setAttribute('aria-label', label === 'Replay' ? 'Replay from the start' : label);
@@ -3562,20 +4400,37 @@ h1 {
 
   // Takeaways: icons, and a player driving each takeaway's two lanes.
   document.querySelectorAll('.tk-icon[data-icon]').forEach((el) => { el.innerHTML = ICON[el.dataset.icon]; });
-  // Lane class → [lane type, its steps, per-run context].
+  // Lane class → [lane type, its steps, per-run context, player options].
   const LANE_KINDS = {
     'phone-lane': [PhoneLane, PHONE_STEPS, phoneCtx],
     'ck-lane': [CheckLane, CHECK_STEPS],
     'rt-lane': [RouteLane, ROUTE_STEPS],
+    'cx-lane': [CancelLane, CANCEL_STEPS],
+    'tg-lane': [GeneralsLane, GENERALS_STEPS],
+    'ft-lane': [FlickerFreeLane, FT_STEPS, undefined, FT_PLAYER],
     'kb-lane': [KanbanLane, KANBAN_STEPS],
     'sy-lane': [SyncLane, SYNC_STEPS],
   };
-  document.querySelectorAll('.takeaway').forEach((section) => {
+  // One player per demo: a takeaway's, or, in one with several examples, each example's
+  // (.tk-example): the lanes next to the player.
+  document.querySelectorAll('.takeaway .tk-player').forEach((host) => {
+    const section = host.parentElement;
     const laneEls = [...section.querySelectorAll('.tk-lane')];
-    const [Lane, steps, makeCtx] = LANE_KINDS[Object.keys(LANE_KINDS).find((k) => laneEls[0].classList.contains(k))];
+    const [Lane, steps, makeCtx, opts] = LANE_KINDS[Object.keys(LANE_KINDS).find((k) => laneEls[0].classList.contains(k))];
     const lanes = laneEls.map((el) => new Lane(el));
-    const player = new Player(steps, lanes, section.querySelector('.tk-player'), { section, makeCtx });
+    const player = new Player(steps, lanes, host, { section, makeCtx, ...opts });
     players.push(player);
+  });
+
+  // Code examples: a button under the code shows the rest of it, or hides it again.
+  document.querySelectorAll('.tk-code-more').forEach((btn) => {
+    const more = document.getElementById(btn.getAttribute('aria-controls'));
+    btn.addEventListener('click', () => {
+      const open = btn.getAttribute('aria-expanded') !== 'true';
+      btn.setAttribute('aria-expanded', String(open));
+      more.hidden = !open;
+      btn.querySelector('.tk-code-more-t').textContent = open ? 'Show less' : 'Show all CSS';
+    });
   });
 
   // Closing call to action.
