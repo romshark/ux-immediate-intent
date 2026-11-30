@@ -1019,7 +1019,7 @@ h1 {
   display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 10px;
   min-width: 0; padding: 12px; border-radius: 12px;
   background: var(--surface); border: 1px solid var(--border);
-  --w-idle: 1; --w-pend: 0; --w-done: 0; --w-unpend: 0; --t-like: 1; --t-liked: 0; --pmix: 0; --fill: 0; --fmix: 0; --hs: 1;
+  --w-idle: 1; --w-pend: 0; --w-done: 0; --w-unpend: 0; --t-like: 1; --t-liked: 0; --wait: 0; --pmix: 0; --fill: 0; --fmix: 0; --hs: 1;
   --ring-s: .2; --ring-o: 0; --ring-w: 7px; --err: 0; --unsure: 0;
 }
 .ft-head { display: flex; flex-direction: column; gap: 2px; }
@@ -1120,6 +1120,7 @@ h1 {
 .ft-knob label { font-size: .9375rem; color: var(--ink-2); }
 .ft-knob output { font: 600 .875rem/1.4 var(--mono); font-variant-numeric: tabular-nums; color: var(--ink); }
 .ft-knob input { grid-column: 1 / -1; width: 100%; margin: 6px 0 0; accent-color: var(--ink); }
+.ft-knob:has(input:disabled) { opacity: .45; } /* e.g. the heartbeat, with reduced motion */
 .ft-seg { min-width: 0; margin: 0; padding: 0; border: 0; }
 .ft-seg legend { float: left; width: 100%; margin: 0 0 6px; padding: 0; font-size: .9375rem; color: var(--ink-2); }
 /* the pills in a row of their own, so the fieldset is as wide as its widest line, not as its legend and pills together */
@@ -1131,6 +1132,18 @@ h1 {
 .ft-seg input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; } /* the pill is the radio */
 .ft-seg label:has(input:checked) { color: var(--bg); background: var(--ink); border-color: var(--ink); }
 .ft-seg label:has(input:focus-visible) { outline: 2px solid var(--info); outline-offset: 2px; }
+/* reduced motion: the heart's fill and the message fade in, without growing or sliding */
+.ft-reduced .ft-like .h-fill, .ft-reduced .ft-msg { transform: none; }
+.ft-mono { filter: grayscale(1); } /* colorblind: the button and its message in grays */
+/* …where the waiting heart can't count on its grey: it shows through (half its fill) and its outline is dotted
+   (round dots, spaced apart as much as it waits (--wait); at 0 they run together into a solid line), so they
+   blend like everything else. And it can't count on the yellow when it gave up waiting: its fill turns into
+   dots instead (--unsure), behind a solid outline, as it's no longer waiting. */
+.ft-mono .ft-like .h-fill { opacity: calc(var(--fill) * (1 - var(--unsure)) - var(--wait) * .55); }
+.ft-mono .ft-like .h-stroke { stroke-linecap: round; stroke-dasharray: 0 calc(var(--wait) * 3.8); }
+.ft-like .h-dots { fill: url(#ft-dots); opacity: 0; }
+.ft-mono .ft-like .h-dots { opacity: var(--unsure); }
+#ft-dots circle { fill: var(--warn); }
 @media (max-width: 760px) { .ft-try-body { grid-template-columns: minmax(0, 1fr); grid-template-areas: "main" "code"; } }
 @media (max-width: 560px) { .ft-try-controls { grid-template-columns: minmax(0, 1fr); } }
 @media (pointer: coarse) { .ft-seg label { padding: 11px 14px; } } /* 44px targets */
@@ -1595,16 +1608,14 @@ h1 {
    is in flight, and the class liked once it’s saved. */</i>
 
 <i>/* The intent (a grey heart): hidden until it’s needed.
-   When the answer comes, it fades out from wherever it
-   has got to, as transitions start from the current
-   value. */</i>
+   When the answer comes, it fades out from wherever it has
+   got to, as transitions start from the current value. */</i>
 <span class="sel">.like .intent</span> {
   <span class="prop">opacity</span>: <span class="val">0</span>;
   <span class="prop">transition</span>: <span class="val">opacity <span data-ms="settle">.3s</span></span>;
 }
 
-<i>/* Waiting: hold it back for <span data-ms-text="hold">100 ms</span>,
-   then fade it in gently */</i>
+<i>/* Waiting: hold it back for <span data-ms-text="hold">100 ms</span>, then fade in gently */</i>
 <span class="sel">.like[aria-busy=<span class="str">"true"</span>] .intent</span> {
   <span class="prop">opacity</span>: <span class="val">1</span>;
   <span class="prop">transition</span>: <span class="val">opacity</span> <b><span data-ms="fade">.25s</span> ease-in-out <span data-ms="hold">.1s</span></b>;
@@ -1642,6 +1653,13 @@ h1 {
 <span class="sel">@keyframes ring</span> {
   <span class="sel">from</span> { <span class="prop">transform</span>: <span class="val">scale(.2)</span>; <span class="prop">opacity</span>: <span class="val">.9</span>; <span class="prop">border-width</span>: <span class="val">7px</span>; }
   <span class="sel">to</span> { <span class="prop">transform</span>: <span class="val">scale(1.7)</span>; <span class="prop">opacity</span>: <span class="val">0</span>; <span class="prop">border-width</span>: <span class="val">1px</span>; }
+}
+
+<i>/* Reduced motion: no beat, pop or burst. The fades stay. */</i>
+<span class="sel">@media (prefers-reduced-motion: reduce)</span> {
+  <span class="sel">.like[aria-busy=<span class="str">"true"</span>] .heart</span>,
+  <span class="sel">.like.liked .heart</span> { <span class="prop">animation</span>: <span class="val">none</span>; }
+  <span class="sel">.like.liked .heart::after</span> { <span class="prop">content</span>: <span class="val">none</span>; }
 }</span></code></pre>
           <button class="tk-code-more" type="button" aria-expanded="false" aria-controls="ft-code-more"><span class="tk-code-more-t">Show all CSS</span></button>
         </figure>
@@ -3795,13 +3813,18 @@ h1 {
     const keptLiked = (state) => b.waits.filter((x) => x.state === state && t >= x.at).at(-1)?.keep === 'Liked';
     const likedText = w.done + (keptLiked('pend') ? w.pend : 0) + (keptLiked('unpend') ? w.unpend : 0);
     set('t-like', 1 - likedText); set('t-liked', likedText);
-    if (b.lw) set('lw', (1 - likedText) * b.lw[0] + likedText * b.lw[1], 'em'); // as wide as it reads
+    // as wide as it reads; with reduced motion it doesn't grow or shrink, but is as wide as Liked
+    // (the wider) for as long as that shows at all
+    const wide = P.reduced ? (likedText > 1e-3 ? 1 : 0) : likedText;
+    if (b.lw) set('lw', (1 - wide) * b.lw[0] + wide * b.lw[1], 'em');
     set('pmix', w.idle + waiting > 0 ? waiting / (w.idle + waiting) : 0);
     set('fill', fill); set('fmix', fill > 0 ? w.done / fill : 0);
     // given up waiting: the chip turns the warning's yellow, until the next click
     const gave = b.gaveUp?.filter((g) => t >= g.at).at(-1);
     const unsure = gave ? ftProgress(t - gave.at, P.settle) * (1 - ftProgress(t - gave.until, P.settle)) : 0;
     set('unsure', unsure);
+    // how much it's still waiting, not given up (for cues that don't rely on color, see .ft-mono)
+    set('wait', waiting * (1 - unsure));
     // the heart beats once the button has waited past P.loop, whatever is on its way and however
     // many clicks that took (a like taken back mid-way is one wait), as strongly as it shows waiting
     let hs = 1;
@@ -3814,11 +3837,11 @@ h1 {
     const latest = (key) => b.targets.filter((g) => g[key] && t >= g.at).at(-1);
     const liked = latest('pop'); // the latest like that's in: its pop and ring burst
     if (liked) hs *= keyed(FT_POP, (t - liked.at) / P.pop);
-    set('hs', hs);
+    set('hs', P.reduced ? 1 : hs); // reduced motion: no beat, no pop
     const failed = latest('error'); // the latest error: its message comes in, and goes with the next click
     set('err', Math.max(unsure, failed ? ftProgress(t - failed.at, P.settle) * (1 - ftProgress(t - failed.until, P.settle)) : 0));
     const ring = liked ? (t - liked.at) / P.ring : -1;
-    const ringOn = ring >= 0 && ring < 1;
+    const ringOn = !P.reduced && ring >= 0 && ring < 1;
     set('ring-s', .2 + 1.5 * easeOut(ring)); set('ring-o', ringOn ? .9 * (1 - ring) : 0);
     set('ring-w', ringOn ? 7 - 6 * ring : 1, 'px');
   }
@@ -3828,6 +3851,10 @@ h1 {
   (function ftTry() {
     const root = document.querySelector('.ft-try');
     if (!root) return;
+    // its heart can also be filled with dots, for an answer that never came when color is off (see .ft-mono)
+    const dottedHeartSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><defs><pattern id="ft-dots" width="3.2" height="3.2" ' +
+      `patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="1.6" cy="1.6" r=".85"/></pattern></defs>` +
+      `<path class="h-fill" d="${HEART_D}"/><path class="h-dots" d="${HEART_D}"/><path class="h-stroke" d="${HEART_D}"/></svg>`;
     const KNOBS = [ // [setting, label, min, max, step, default]
       ['answer', 'Server response', 0, 3000, 10, 400],
       ['hold', 'Intent delay', 0, 500, 10, FT.hold],
@@ -3841,7 +3868,7 @@ h1 {
       <span class="ft-clock">${ICON.clock}<span><span class="ft-t">0</span><small>ms</small></span></span>
       <div class="ft-box ft-try-box">
         <div class="ft-ui"><button class="ft-like ft-try-like" type="button" aria-label="Like" aria-describedby="ft-try-hint">
-          <span class="ft-heart-wrap"><span class="ft-ring"></span><span class="ft-heart">${heartSvg}</span></span>
+          <span class="ft-heart-wrap"><span class="ft-ring"></span><span class="ft-heart">${dottedHeartSvg}</span></span>
           <span class="ft-label" aria-hidden="true"><span>Like</span><span>Liked</span></span>
         </button></div>
         <p class="ft-msg">${ICON.warn}<span>Please try again later.</span></p>
@@ -3860,7 +3887,12 @@ h1 {
     form.innerHTML = `<div class="ft-wide ft-try-modes">${
       seg('outcome', 'Outcome', [['ok', 'OK'], ['error', 'Error'], ['lost', 'Indeterminate']]) +
       seg('speed', 'Slow motion', [['1', 'Off'], ['4', '4×'], ['10', '10×']])}</div>` +
-      [K.answer, K.settle, K.hold, K.fade, K.loop].map(knob).join('');
+      [K.answer, K.settle, K.hold, K.fade, K.loop].map(knob).join('') +
+      // next to the heartbeat, which reduced motion turns off (on by default if the system asks for
+      // less motion); colorblind shows the button in grays, to check its states don't rely on color
+      `<fieldset class="ft-seg"><legend>Accessibility</legend><div class="ft-pills">` +
+      `<label><input type="checkbox" name="reduced"${REDUCED_MOTION ? ' checked' : ''}>Reduced motion</label>` +
+      '<label><input type="checkbox" name="mono">Colorblind</label></div></fieldset>';
     // The code next to it follows the settings: the values in it, and the ones its comments name.
     const code = root.querySelector('.tk-code');
     const css = (ms) => `${String(ms / 1000).replace(/^0(?=\.)/, '')}s`; // 250 → .25s, 1000 → 1s
@@ -3873,6 +3905,7 @@ h1 {
     const settings = () => {
       const P = { ...FT };
       for (const [key] of KNOBS) P[key] = +form.elements[key].value;
+      P.reduced = form.elements.reduced.checked;
       const outcome = form.elements.outcome.value;
       return { P, error: outcome === 'error', lost: outcome === 'lost', speed: +form.elements.speed.value };
     };
@@ -3884,14 +3917,18 @@ h1 {
       form.querySelector('label[for="ft-try-answer"]').textContent = lost ? 'Timeout' : 'Server response';
       msg.textContent = MSG[lost ? 'lost' : 'error'];
       msg.parentElement.classList.toggle('warn', lost); // unknown, not failed: the warning's yellow
+      const reduced = form.elements.reduced.checked;
+      form.elements.loop.disabled = reduced; // no heartbeat with reduced motion
+      root.querySelector('.ft-try-stage').classList.toggle('ft-mono', form.elements.mono.checked);
       for (const [key] of KNOBS) {
         const ms = +form.elements[key].value;
-        form.querySelector(`#ft-try-${key}-out`).value = `${ms} ms`;
+        form.querySelector(`#ft-try-${key}-out`).value = key === 'loop' && reduced ? 'off' : `${ms} ms`;
         code.querySelectorAll(`[data-ms="${key}"]`).forEach((e) => { e.textContent = css(ms); });
         code.querySelectorAll(`[data-ms-text="${key}"]`).forEach((e) => { e.textContent = said(key, ms); });
       }
     };
     const draw = () => {
+      box.classList.toggle('ft-reduced', Boolean(P.reduced));
       ftDraw({ el: box, lw, ...ftScript({ clicks }, P) }, now, P);
       clock.textContent = String(Math.round(clicks.length ? now - clicks.at(-1).at : 0)); // since the latest tap
     };
@@ -3910,7 +3947,7 @@ h1 {
       P = s.P;
       clicks.push({ at: now, answer: now + P.answer, error: s.error, lost: s.lost, unlike: unlikeNext() });
       end = now + P.answer + Math.max(P.settle, P.pop, P.ring) + 50;
-      pressWith(btn, fx);
+      if (!P.reduced) pressWith(btn, fx); // no squish or ripple with reduced motion
       cancelAnimationFrame(raf);
       last = performance.now();
       const tick = (ts) => {
