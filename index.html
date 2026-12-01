@@ -1175,6 +1175,17 @@ h1 {
   border-radius: 12px; background: var(--surface); border: 1px solid var(--border);
 }
 .ft-try-stage .ft-clock { align-self: flex-start; font-size: 1.5rem; }
+/* in its corner: back to the start (not liked, no taps), keeping the settings, unlike Reset up top */
+.ft-try-stage { position: relative; }
+.ft-try-restart {
+  all: unset; box-sizing: border-box; position: absolute; top: 12px; right: 12px;
+  display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px;
+  color: var(--ink-3); cursor: pointer; transition: background-color .15s, color .15s;
+}
+.ft-try-restart:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); }
+.ft-try-restart:focus-visible { outline: 2px solid var(--info); outline-offset: 1px; }
+.ft-try-restart svg { width: 18px; height: 18px; }
+@media (pointer: coarse) { .ft-try-restart { top: 6px; right: 6px; width: 44px; height: 44px; } } /* a finger's target */
 .ft-try-box { display: flex; flex-direction: column; align-items: center; gap: 8px; grid-row: auto; padding: 4px 0 0; border: 0; background: none; }
 .ft-try-like { margin: 0; font-family: inherit; font-size: 1.125rem; text-align: start; cursor: pointer; -webkit-tap-highlight-color: transparent; } /* a button centers its text */
 .ft-try-like:focus-visible { outline: 2px solid var(--info); outline-offset: 3px; }
@@ -3843,8 +3854,14 @@ h1 {
       grid.classList.toggle('ft-reduced', ftReduced);
       grid.classList.toggle('ft-mono', ftMono);
       this.clock = this.body.querySelector('.ft-t');
+      // The labels' widths are the same in every box, and stay so: measured once, not per box and
+      // replay, as each measurement makes the browser lay out the page there and then.
+      if (!this.lw) {
+        const lw = ftLabelWidths(this.body.querySelector('.ft-box'));
+        if (lw.every((w) => w > 0)) this.lw = lw; // laid out (else measure again next time)
+      }
       this.boxes = [...this.body.querySelectorAll('.ft-box')].map((el, i) => ({
-        ...FT_BOXES[i], ...ftScript(FT_BOXES[i]), el, lw: ftLabelWidths(el),
+        ...FT_BOXES[i], ...ftScript(FT_BOXES[i]), el, lw: this.lw,
         chip: el.querySelector('.ft-like'), fx: el.querySelector('.ft-heart-wrap'), cursor: el.querySelector('.cursor'),
       }));
       this.setTime(0);
@@ -3955,6 +3972,7 @@ h1 {
       `<label><input type="radio" name="${name}" value="${value}"${i ? '' : ' checked'}>${label}</label>`).join('')}</div></fieldset>`;
     root.querySelector('.ft-try-stage').innerHTML = `
       <span class="ft-clock">${ICON.clock}<span><span class="ft-t">0</span><small>ms</small></span></span>
+      <button class="ft-try-restart" type="button" aria-label="Reset the preview" title="Reset the preview">${ICON.replay}</button>
       <div class="ft-box ft-try-box">
         <div class="ft-ui"><button class="ft-like ft-try-like" type="button" aria-label="Like" aria-describedby="ft-try-hint">
           <span class="ft-heart-wrap"><span class="ft-ring"></span><span class="ft-heart">${FT_HEART_SVG}</span></span>
@@ -4054,6 +4072,7 @@ h1 {
       draw();
     }
     btn.addEventListener('click', tap);
+    root.querySelector('.ft-try-restart').addEventListener('click', restart); // the settings stay
     form.addEventListener('input', show);
     form.addEventListener('change', () => { restart(); tap(); }); // try the new settings right away
     form.addEventListener('reset', () => setTimeout(() => { show(); restart(); })); // once the values are back
